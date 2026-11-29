@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>10 时间工具箱</title>
+<style>
+:root{--bg:#f5f7fa;--card:#fff;--ink:#14181f;--sub:#6b7280;--line:#e6e8ec;--acc:#2b6cf6;--acc2:#5b8dff;--ok:#16a34a}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:radial-gradient(1000px 460px at 88% -10%,#e9f0ff 0,transparent 60%),var(--bg);color:var(--ink);font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,-apple-system,sans-serif;line-height:1.6;padding:30px 18px 64px}
+.wrap{max-width:1120px;margin:0 auto}
+.badge{display:inline-block;font-size:12px;color:var(--acc);background:#e8f0ff;border:1px solid #cfdefe;padding:3px 10px;border-radius:999px;margin-bottom:8px}
+h1{font-size:30px;letter-spacing:-.02em}
+.sub{color:var(--sub);font-size:13px;margin-top:4px}
+.layout{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:20px;align-items:start}
+@media(max-width:960px){.layout{grid-template-columns:1fr}}
+.col{display:grid;gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 10px 30px rgba(20,24,31,.05)}
+.card h2{font-size:14px;display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--acc)}
+label{display:block;font-size:12px;color:var(--sub);margin:10px 0 5px}
+input[type=text],input[type=datetime-local],input[type=date],input[type=number]{width:100%;border:1px solid var(--line);border-radius:10px;padding:9px 11px;font-size:13px;outline:none;font-family:inherit;background:#fff;color:var(--ink)}
+input:focus{border-color:var(--acc);box-shadow:0 0 0 3px rgba(43,108,246,.12)}
+.btn{border:1px solid var(--line);background:#fff;color:var(--ink);padding:8px 13px;border-radius:10px;font-size:13px;cursor:pointer;font-family:inherit;transition:.15s}
+.btn:hover{border-color:#c9d6f6;background:#f8faff}
+.btn.unit.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.primary{background:linear-gradient(180deg,var(--acc2),var(--acc));border-color:var(--acc);color:#fff;box-shadow:0 5px 14px rgba(43,108,246,.28)}
+.btn:active{transform:translateY(1px)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.hero{background:linear-gradient(135deg,#0f172a,#172554 60%,#1e3a8a);border:1px solid #1e293b;border-radius:20px;padding:24px 24px 20px;color:#fff;box-shadow:0 18px 40px rgba(15,23,42,.25);position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(59,130,246,.35),transparent 65%);right:-70px;top:-90px}
+.hero h2{font-size:13px;color:#93c5fd;display:flex;gap:8px;align-items:center;margin-bottom:6px}
+.hero .clock{font-size:44px;font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.hero .date{color:#bfdbfe;font-size:13px;margin-top:2px}
+.hero .ts{display:flex;align-items:baseline;gap:8px;margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,.14)}
+.hero .ts span{font-size:12px;color:#93c5fd}
+.hero .ts b{font-size:22px;font-variant-numeric:tabular-nums}
+.hero .ts .btn{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.22);color:#fff;padding:5px 10px;font-size:12px}
+.hero .ts .btn:hover{background:rgba(255,255,255,.2)}
+.convert{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:end}
+@media(max-width:520px){.convert{grid-template-columns:1fr}}
+.convert .arrow{color:#9aa3b2;padding-bottom:9px;text-align:center}
+.out{background:#f7f9fc;border:1px solid #edf0f5;border-radius:10px;padding:9px 11px;font-size:12.5px;font-family:"SFMono-Regular",Consolas,monospace;word-break:break-all;min-height:40px;color:#334155}
+.world{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.zone{position:relative;background:#f8fafc;border:1px solid #edf0f5;border-radius:12px;padding:10px 12px}
+.zone .city{font-size:12px;color:var(--sub);display:flex;justify-content:space-between;align-items:center;gap:4px}
+.zone .city .nm{display:flex;align-items:baseline;gap:6px;min-width:0}
+.zone .city .nm b{font-size:12px;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.zone .utc{font-size:9.5px;color:#2b6cf6;background:#eaf1ff;border-radius:5px;padding:1px 4px;white-space:nowrap}
+.zone .time{font-size:20px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.zone .day{font-size:10.5px;color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.zone .del{position:absolute;right:4px;bottom:2px;border:0;background:transparent;color:#b6bfcc;font-size:13px;cursor:pointer;padding:2px 5px;line-height:1}
+.zone .del:hover{color:#e11d48}
+.wtitle{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.wtitle h2{margin:0}
+.wtitle .btn{padding:4px 10px;font-size:12px;border-radius:8px}
+.zmodal{position:fixed;inset:0;background:rgba(15,23,42,.42);display:none;align-items:center;justify-content:center;padding:18px;z-index:1000}
+.zmodal.on{display:flex}
+.zbox{background:#fff;width:520px;max-width:100%;max-height:82vh;border-radius:16px;padding:16px;display:flex;flex-direction:column;box-shadow:0 24px 60px rgba(15,23,42,.24)}
+.zhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.zhead b{font-size:15px}
+.zhead button{border:0;background:#f1f3f7;width:26px;height:26px;border-radius:8px;font-size:16px;cursor:pointer;color:#6b7280}
+#zoneSearch{width:100%;padding:9px 12px;border:1px solid var(--line);border-radius:9px;font-size:13px;outline:none;font-family:inherit}
+#zoneSearch:focus{border-color:var(--acc)}
+.zlist{overflow:auto;margin-top:10px;display:flex;flex-direction:column;gap:5px;padding-right:3px}
+.zitem{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:#fff;cursor:pointer;text-align:left;font-family:inherit}
+.zitem:hover{background:#f4f7ff;border-color:#bfd2fb}
+.zitem .zi{min-width:0}
+.zitem .zi b{display:block;font-size:12.5px;color:var(--ink)}
+.zitem .zi small{display:block;font-size:10.5px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.zitem .zu{font-size:10.5px;color:#2b6cf6;white-space:nowrap}
+.zitem.on{opacity:.55;cursor:default;background:#f8fafc}
+.count{text-align:center;padding:8px 0 2px}
+.count .digits{font-size:34px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--acc)}
+.count .lab{font-size:12px;color:var(--sub)}
+.presets{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.preset{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 11px;font-size:12px;cursor:pointer;color:var(--sub);font-family:inherit}
+.preset:hover{border-color:#bcd0fb;color:var(--acc);background:#f5f9ff}
+.hint{font-size:12px;color:var(--sub)}
+.msg{font-size:12px;color:var(--ok);min-height:18px;margin-top:8px}
+.foot{margin-top:26px;text-align:center;font-size:12px;color:#9aa3b2}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <span class="badge">CUBBY TOOLS · 10</span>
+    <h1>时间工具箱</h1>
+    <div class="sub">看时间、换时间戳、算日期差、对时区、倒计时。不用联网，电脑时间准就行。</div>
+  </header>
+
+  <div class="layout">
+    <div class="col">
+      <section class="hero">
+        <h2><span class="dot" style="background:#60a5fa"></span>现在</h2>
+        <div class="clock" id="clock">--:--:--</div>
+        <div class="date" id="dateLine">--</div>
+        <div class="ts">
+          <span>Unix</span><b id="nowTs">0</b><span>秒</span>
+          <button class="btn" id="copyNow">复制</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2><span class="dot" style="background:#0ea5e9"></span>日期跳转</h2>
+        <div class="row">
+          <input type="date" id="jumpDate" style="flex:1;min-width:150px">
+          <button class="btn" id="jumpToday">回到今天</button>
+        </div>
+        <div class="out" id="jumpOut" style="margin-top:12px">输入一个日期，下面会自动跳过去</div>
+      </section>
+
+      <section class="card">
+        <h2><span class="dot"></span>时间戳 ⇄ 日期</h2>
+        <div class="convert">
+          <div>
+            <label>时间戳（秒或毫秒都行）</label>
+            <input type="text" id="tsIn" placeholder="1764374400">
+            <button class="btn" id="tsToDate" style="margin-top:8px">转成日期 →</button>
+          </div>
+          <div class="arrow">⇄</div>
+          <div>
+            <label>日期时间</label>
+            <input type="datetime-local" id="dtIn">
+            <button class="btn" id="dateToTs" style="margin-top:8px">转成时间戳 →</button>
+          </div>
+        </div>
+        <div class="out" id="convOut" style="margin-top:12px">结果会显示在这里</div>
+        <div class="row" style="margin-top:8px">
+          <button class="btn" id="useNow">填入当前时间</button>
+          <span class="msg" id="cmsg"></span>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2><span class="dot" style="background:#16a34a"></span>日期差</h2>
+        <div class="row">
+          <input type="date" id="d1" style="flex:1;min-width:130px">
+          <span class="hint">到</span>
+          <input type="date" id="d2" style="flex:1;min-width:130px">
+        </div>
+        <div class="out" id="diffOut" style="margin-top:12px">选两个日期</div>
+      </section>
+
+
+    </div>
+
+    <div class="col">
+      <section class="card">
+        <h2><span class="dot" style="background:#d97706"></span>倒计时</h2>
+        <label>先选单位</label>
+        <div class="row" id="cdUnits" style="gap:8px;margin-bottom:10px">
+          <button class="btn unit on" data-unit="3600" data-label="小时" style="flex:1">时</button>
+          <button class="btn unit" data-unit="60" data-label="分钟" style="flex:1">分</button>
+          <button class="btn unit" data-unit="1" data-label="秒" style="flex:1">秒</button>
+        </div>
+        <label>再输入数字</label>
+        <input type="number" id="cdNum" min="0" step="1" placeholder="比如 25" style="width:100%;margin-bottom:10px">
+        <div class="count">
+          <div class="digits" id="countDigits">--:--:--</div>
+          <div class="lab" id="countLab">选好单位，填数字，再点开始</div>
+        </div>
+        <div class="row" style="justify-content:center">
+          <button class="btn primary" id="startCount">开始倒计时</button>
+          <button class="btn" id="stopCount">停止</button>
+        </div>
+        <div class="msg" id="tmsg"></div>
+      </section>
+
+      <section class="card">
+        <div class="wtitle">
+          <h2><span class="dot" style="background:#8b5cf6"></span>世界时间</h2>
+          <button class="btn" id="addZone">＋ 添加</button>
+        </div>
+        <div class="world" id="world"></div>
+      </section>
+
+
+    </div>
+  </div>
+
+  <div id="zoneModal" class="zmodal">
+    <div class="zbox">
+      <div class="zhead"><b>添加时区</b><button id="closeZone">×</button></div>
+      <input id="zoneSearch" placeholder="搜索国家、城市或时区，比如 日本 / New York / Asia">
+      <div class="zlist" id="zoneList"></div>
+    </div>
+  </div>
+  <div class="foot">Cubby Tools · 10 时间工具箱 · 本地处理，不上传</div>
+</div>
+<script>
+(function(){
+  'use strict';
+  var $=function(id){return document.getElementById(id);};
+  function pad(n){ return ('0'+n).slice(-2); }
+  function fmtTime(d){ return pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds()); }
+  function fmtDate(d){
+    var w=['日','一','二','三','四','五','六'][d.getDay()];
+    return d.getFullYear()+' 年 '+(d.getMonth()+1)+' 月 '+d.getDate()+' 日 · 星期'+w;
+  }
+  function toInput(d){ return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'T'+pad(d.getHours())+':'+pad(d.getMinutes()); }
+
+  // 世界时间
+  function esc(s){ return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+  var ZONES=[['北京','Asia/Shanghai','CN'],['UTC','UTC',''],['纽约','America/New_York','US'],['伦敦','Europe/London','GB'],
+             ['东京','Asia/Tokyo','JP'],['悉尼','Australia/Sydney','AU'],['巴黎','Europe/Paris','FR'],['洛杉矶','America/Los_Angeles','US']];
+  var ALL_ZONES=[["Europe/Andorra","AD","Andorra"],["Asia/Dubai","AE","Dubai"],["Asia/Kabul","AF","Kabul"],["America/Antigua","AG","Antigua"],["America/Anguilla","AI","Anguilla"],["Europe/Tirane","AL","Tirane"],["Asia/Yerevan","AM","Yerevan"],["Africa/Luanda","AO","Luanda"],["Antarctica/McMurdo","AQ","McMurdo"],["Antarctica/Casey","AQ","Casey"],["Antarctica/Davis","AQ","Davis"],["Antarctica/DumontDUrville","AQ","DumontDUrville"],["Antarctica/Mawson","AQ","Mawson"],["Antarctica/Palmer","AQ","Palmer"],["Antarctica/Rothera","AQ","Rothera"],["Antarctica/Syowa","AQ","Syowa"],["Antarctica/Troll","AQ","Troll"],["Antarctica/Vostok","AQ","Vostok"],["America/Argentina/Buenos_Aires","AR","Buenos Aires"],["America/Argentina/Cordoba","AR","Cordoba"],["America/Argentina/Salta","AR","Salta"],["America/Argentina/Jujuy","AR","Jujuy"],["America/Argentina/Tucuman","AR","Tucuman"],["America/Argentina/Catamarca","AR","Catamarca"],["America/Argentina/La_Rioja","AR","La Rioja"],["America/Argentina/San_Juan","AR","San Juan"],["America/Argentina/Mendoza","AR","Mendoza"],["America/Argentina/San_Luis","AR","San Luis"],["America/Argentina/Rio_Gallegos","AR","Rio Gallegos"],["America/Argentina/Ushuaia","AR","Ushuaia"],["Pacific/Pago_Pago","AS","Pago Pago"],["Europe/Vienna","AT","Vienna"],["Australia/Lord_Howe","AU","Lord Howe"],["Antarctica/Macquarie","AU","Macquarie"],["Australia/Hobart","AU","Hobart"],["Australia/Melbourne","AU","Melbourne"],["Australia/Sydney","AU","Sydney"],["Australia/Broken_Hill","AU","Broken Hill"],["Australia/Brisbane","AU","Brisbane"],["Australia/Lindeman","AU","Lindeman"],["Australia/Adelaide","AU","Adelaide"],["Australia/Darwin","AU","Darwin"],["Australia/Perth","AU","Perth"],["Australia/Eucla","AU","Eucla"],["America/Aruba","AW","Aruba"],["Europe/Mariehamn","AX","Mariehamn"],["Asia/Baku","AZ","Baku"],["Europe/Sarajevo","BA","Sarajevo"],["America/Barbados","BB","Barbados"],["Asia/Dhaka","BD","Dhaka"],["Europe/Brussels","BE","Brussels"],["Africa/Ouagadougou","BF","Ouagadougou"],["Europe/Sofia","BG","Sofia"],["Asia/Bahrain","BH","Bahrain"],["Africa/Bujumbura","BI","Bujumbura"],["Africa/Porto-Novo","BJ","Porto-Novo"],["America/St_Barthelemy","BL","St Barthelemy"],["Atlantic/Bermuda","BM","Bermuda"],["Asia/Brunei","BN","Brunei"],["America/La_Paz","BO","La Paz"],["America/Kralendijk","BQ","Kralendijk"],["America/Noronha","BR","Noronha"],["America/Belem","BR","Belem"],["America/Fortaleza","BR","Fortaleza"],["America/Recife","BR","Recife"],["America/Araguaina","BR","Araguaina"],["America/Maceio","BR","Maceio"],["America/Bahia","BR","Bahia"],["America/Sao_Paulo","BR","Sao Paulo"],["America/Campo_Grande","BR","Campo Grande"],["America/Cuiaba","BR","Cuiaba"],["America/Santarem","BR","Santarem"],["America/Porto_Velho","BR","Porto Velho"],["America/Boa_Vista","BR","Boa Vista"],["America/Manaus","BR","Manaus"],["America/Eirunepe","BR","Eirunepe"],["America/Rio_Branco","BR","Rio Branco"],["America/Nassau","BS","Nassau"],["Asia/Thimphu","BT","Thimphu"],["Africa/Gaborone","BW","Gaborone"],["Europe/Minsk","BY","Minsk"],["America/Belize","BZ","Belize"],["America/St_Johns","CA","St Johns"],["America/Halifax","CA","Halifax"],["America/Glace_Bay","CA","Glace Bay"],["America/Moncton","CA","Moncton"],["America/Goose_Bay","CA","Goose Bay"],["America/Blanc-Sablon","CA","Blanc-Sablon"],["America/Toronto","CA","Toronto"],["America/Iqaluit","CA","Iqaluit"],["America/Atikokan","CA","Atikokan"],["America/Winnipeg","CA","Winnipeg"],["America/Resolute","CA","Resolute"],["America/Rankin_Inlet","CA","Rankin Inlet"],["America/Regina","CA","Regina"],["America/Swift_Current","CA","Swift Current"],["America/Edmonton","CA","Edmonton"],["America/Cambridge_Bay","CA","Cambridge Bay"],["America/Inuvik","CA","Inuvik"],["America/Vancouver","CA","Vancouver"],["America/Creston","CA","Creston"],["America/Dawson_Creek","CA","Dawson Creek"],["America/Fort_Nelson","CA","Fort Nelson"],["America/Whitehorse","CA","Whitehorse"],["America/Dawson","CA","Dawson"],["Indian/Cocos","CC","Cocos"],["Africa/Kinshasa","CD","Kinshasa"],["Africa/Lubumbashi","CD","Lubumbashi"],["Africa/Bangui","CF","Bangui"],["Africa/Brazzaville","CG","Brazzaville"],["Europe/Zurich","CH","Zurich"],["Africa/Abidjan","CI","Abidjan"],["Pacific/Rarotonga","CK","Rarotonga"],["America/Santiago","CL","Santiago"],["America/Coyhaique","CL","Coyhaique"],["America/Punta_Arenas","CL","Punta Arenas"],["Pacific/Easter","CL","Easter"],["Africa/Douala","CM","Douala"],["Asia/Shanghai","CN","Shanghai"],["Asia/Urumqi","CN","Urumqi"],["America/Bogota","CO","Bogota"],["America/Costa_Rica","CR","Costa Rica"],["America/Havana","CU","Havana"],["Atlantic/Cape_Verde","CV","Cape Verde"],["America/Curacao","CW","Curacao"],["Indian/Christmas","CX","Christmas"],["Asia/Nicosia","CY","Nicosia"],["Asia/Famagusta","CY","Famagusta"],["Europe/Prague","CZ","Prague"],["Europe/Berlin","DE","Berlin"],["Europe/Busingen","DE","Busingen"],["Africa/Djibouti","DJ","Djibouti"],["Europe/Copenhagen","DK","Copenhagen"],["America/Dominica","DM","Dominica"],["America/Santo_Domingo","DO","Santo Domingo"],["Africa/Algiers","DZ","Algiers"],["America/Guayaquil","EC","Guayaquil"],["Pacific/Galapagos","EC","Galapagos"],["Europe/Tallinn","EE","Tallinn"],["Africa/Cairo","EG","Cairo"],["Africa/El_Aaiun","EH","El Aaiun"],["Africa/Asmara","ER","Asmara"],["Europe/Madrid","ES","Madrid"],["Africa/Ceuta","ES","Ceuta"],["Atlantic/Canary","ES","Canary"],["Africa/Addis_Ababa","ET","Addis Ababa"],["Europe/Helsinki","FI","Helsinki"],["Pacific/Fiji","FJ","Fiji"],["Atlantic/Stanley","FK","Stanley"],["Pacific/Chuuk","FM","Chuuk"],["Pacific/Pohnpei","FM","Pohnpei"],["Pacific/Kosrae","FM","Kosrae"],["Atlantic/Faroe","FO","Faroe"],["Europe/Paris","FR","Paris"],["Africa/Libreville","GA","Libreville"],["Europe/London","GB","London"],["America/Grenada","GD","Grenada"],["Asia/Tbilisi","GE","Tbilisi"],["America/Cayenne","GF","Cayenne"],["Europe/Guernsey","GG","Guernsey"],["Africa/Accra","GH","Accra"],["Europe/Gibraltar","GI","Gibraltar"],["America/Nuuk","GL","Nuuk"],["America/Danmarkshavn","GL","Danmarkshavn"],["America/Scoresbysund","GL","Scoresbysund"],["America/Thule","GL","Thule"],["Africa/Banjul","GM","Banjul"],["Africa/Conakry","GN","Conakry"],["America/Guadeloupe","GP","Guadeloupe"],["Africa/Malabo","GQ","Malabo"],["Europe/Athens","GR","Athens"],["Atlantic/South_Georgia","GS","South Georgia"],["America/Guatemala","GT","Guatemala"],["Pacific/Guam","GU","Guam"],["Africa/Bissau","GW","Bissau"],["America/Guyana","GY","Guyana"],["Asia/Hong_Kong","HK","Hong Kong"],["America/Tegucigalpa","HN","Tegucigalpa"],["Europe/Zagreb","HR","Zagreb"],["America/Port-au-Prince","HT","Port-au-Prince"],["Europe/Budapest","HU","Budapest"],["Asia/Jakarta","ID","Jakarta"],["Asia/Pontianak","ID","Pontianak"],["Asia/Makassar","ID","Makassar"],["Asia/Jayapura","ID","Jayapura"],["Europe/Dublin","IE","Dublin"],["Asia/Jerusalem","IL","Jerusalem"],["Europe/Isle_of_Man","IM","Isle of Man"],["Asia/Kolkata","IN","Kolkata"],["Indian/Chagos","IO","Chagos"],["Asia/Baghdad","IQ","Baghdad"],["Asia/Tehran","IR","Tehran"],["Atlantic/Reykjavik","IS","Reykjavik"],["Europe/Rome","IT","Rome"],["Europe/Jersey","JE","Jersey"],["America/Jamaica","JM","Jamaica"],["Asia/Amman","JO","Amman"],["Asia/Tokyo","JP","Tokyo"],["Africa/Nairobi","KE","Nairobi"],["Asia/Bishkek","KG","Bishkek"],["Asia/Phnom_Penh","KH","Phnom Penh"],["Pacific/Tarawa","KI","Tarawa"],["Pacific/Kanton","KI","Kanton"],["Pacific/Kiritimati","KI","Kiritimati"],["Indian/Comoro","KM","Comoro"],["America/St_Kitts","KN","St Kitts"],["Asia/Pyongyang","KP","Pyongyang"],["Asia/Seoul","KR","Seoul"],["Asia/Kuwait","KW","Kuwait"],["America/Cayman","KY","Cayman"],["Asia/Almaty","KZ","Almaty"],["Asia/Qyzylorda","KZ","Qyzylorda"],["Asia/Qostanay","KZ","Qostanay"],["Asia/Aqtobe","KZ","Aqtobe"],["Asia/Aqtau","KZ","Aqtau"],["Asia/Atyrau","KZ","Atyrau"],["Asia/Oral","KZ","Oral"],["Asia/Vientiane","LA","Vientiane"],["Asia/Beirut","LB","Beirut"],["America/St_Lucia","LC","St Lucia"],["Europe/Vaduz","LI","Vaduz"],["Asia/Colombo","LK","Colombo"],["Africa/Monrovia","LR","Monrovia"],["Africa/Maseru","LS","Maseru"],["Europe/Vilnius","LT","Vilnius"],["Europe/Luxembourg","LU","Luxembourg"],["Europe/Riga","LV","Riga"],["Africa/Tripoli","LY","Tripoli"],["Africa/Casablanca","MA","Casablanca"],["Europe/Monaco","MC","Monaco"],["Europe/Chisinau","MD","Chisinau"],["Europe/Podgorica","ME","Podgorica"],["America/Marigot","MF","Marigot"],["Indian/Antananarivo","MG","Antananarivo"],["Pacific/Majuro","MH","Majuro"],["Pacific/Kwajalein","MH","Kwajalein"],["Europe/Skopje","MK","Skopje"],["Africa/Bamako","ML","Bamako"],["Asia/Yangon","MM","Yangon"],["Asia/Ulaanbaatar","MN","Ulaanbaatar"],["Asia/Hovd","MN","Hovd"],["Asia/Macau","MO","Macau"],["Pacific/Saipan","MP","Saipan"],["America/Martinique","MQ","Martinique"],["Africa/Nouakchott","MR","Nouakchott"],["America/Montserrat","MS","Montserrat"],["Europe/Malta","MT","Malta"],["Indian/Mauritius","MU","Mauritius"],["Indian/Maldives","MV","Maldives"],["Africa/Blantyre","MW","Blantyre"],["America/Mexico_City","MX","Mexico City"],["America/Cancun","MX","Cancun"],["America/Merida","MX","Merida"],["America/Monterrey","MX","Monterrey"],["America/Matamoros","MX","Matamoros"],["America/Chihuahua","MX","Chihuahua"],["America/Ciudad_Juarez","MX","Ciudad Juarez"],["America/Ojinaga","MX","Ojinaga"],["America/Mazatlan","MX","Mazatlan"],["America/Bahia_Banderas","MX","Bahia Banderas"],["America/Hermosillo","MX","Hermosillo"],["America/Tijuana","MX","Tijuana"],["Asia/Kuala_Lumpur","MY","Kuala Lumpur"],["Asia/Kuching","MY","Kuching"],["Africa/Maputo","MZ","Maputo"],["Africa/Windhoek","NA","Windhoek"],["Pacific/Noumea","NC","Noumea"],["Africa/Niamey","NE","Niamey"],["Pacific/Norfolk","NF","Norfolk"],["Africa/Lagos","NG","Lagos"],["America/Managua","NI","Managua"],["Europe/Amsterdam","NL","Amsterdam"],["Europe/Oslo","NO","Oslo"],["Asia/Kathmandu","NP","Kathmandu"],["Pacific/Nauru","NR","Nauru"],["Pacific/Niue","NU","Niue"],["Pacific/Auckland","NZ","Auckland"],["Pacific/Chatham","NZ","Chatham"],["Asia/Muscat","OM","Muscat"],["America/Panama","PA","Panama"],["America/Lima","PE","Lima"],["Pacific/Tahiti","PF","Tahiti"],["Pacific/Marquesas","PF","Marquesas"],["Pacific/Gambier","PF","Gambier"],["Pacific/Port_Moresby","PG","Port Moresby"],["Pacific/Bougainville","PG","Bougainville"],["Asia/Manila","PH","Manila"],["Asia/Karachi","PK","Karachi"],["Europe/Warsaw","PL","Warsaw"],["America/Miquelon","PM","Miquelon"],["Pacific/Pitcairn","PN","Pitcairn"],["America/Puerto_Rico","PR","Puerto Rico"],["Asia/Gaza","PS","Gaza"],["Asia/Hebron","PS","Hebron"],["Europe/Lisbon","PT","Lisbon"],["Atlantic/Madeira","PT","Madeira"],["Atlantic/Azores","PT","Azores"],["Pacific/Palau","PW","Palau"],["America/Asuncion","PY","Asuncion"],["Asia/Qatar","QA","Qatar"],["Indian/Reunion","RE","Reunion"],["Europe/Bucharest","RO","Bucharest"],["Europe/Belgrade","RS","Belgrade"],["Europe/Kaliningrad","RU","Kaliningrad"],["Europe/Moscow","RU","Moscow"],["Europe/Simferopol","UA","Simferopol"],["Europe/Kirov","RU","Kirov"],["Europe/Volgograd","RU","Volgograd"],["Europe/Astrakhan","RU","Astrakhan"],["Europe/Saratov","RU","Saratov"],["Europe/Ulyanovsk","RU","Ulyanovsk"],["Europe/Samara","RU","Samara"],["Asia/Yekaterinburg","RU","Yekaterinburg"],["Asia/Omsk","RU","Omsk"],["Asia/Novosibirsk","RU","Novosibirsk"],["Asia/Barnaul","RU","Barnaul"],["Asia/Tomsk","RU","Tomsk"],["Asia/Novokuznetsk","RU","Novokuznetsk"],["Asia/Krasnoyarsk","RU","Krasnoyarsk"],["Asia/Irkutsk","RU","Irkutsk"],["Asia/Chita","RU","Chita"],["Asia/Yakutsk","RU","Yakutsk"],["Asia/Khandyga","RU","Khandyga"],["Asia/Vladivostok","RU","Vladivostok"],["Asia/Ust-Nera","RU","Ust-Nera"],["Asia/Magadan","RU","Magadan"],["Asia/Sakhalin","RU","Sakhalin"],["Asia/Srednekolymsk","RU","Srednekolymsk"],["Asia/Kamchatka","RU","Kamchatka"],["Asia/Anadyr","RU","Anadyr"],["Africa/Kigali","RW","Kigali"],["Asia/Riyadh","SA","Riyadh"],["Pacific/Guadalcanal","SB","Guadalcanal"],["Indian/Mahe","SC","Mahe"],["Africa/Khartoum","SD","Khartoum"],["Europe/Stockholm","SE","Stockholm"],["Asia/Singapore","SG","Singapore"],["Atlantic/St_Helena","SH","St Helena"],["Europe/Ljubljana","SI","Ljubljana"],["Arctic/Longyearbyen","SJ","Longyearbyen"],["Europe/Bratislava","SK","Bratislava"],["Africa/Freetown","SL","Freetown"],["Europe/San_Marino","SM","San Marino"],["Africa/Dakar","SN","Dakar"],["Africa/Mogadishu","SO","Mogadishu"],["America/Paramaribo","SR","Paramaribo"],["Africa/Juba","SS","Juba"],["Africa/Sao_Tome","ST","Sao Tome"],["America/El_Salvador","SV","El Salvador"],["America/Lower_Princes","SX","Lower Princes"],["Asia/Damascus","SY","Damascus"],["Africa/Mbabane","SZ","Mbabane"],["America/Grand_Turk","TC","Grand Turk"],["Africa/Ndjamena","TD","Ndjamena"],["Indian/Kerguelen","TF","Kerguelen"],["Africa/Lome","TG","Lome"],["Asia/Bangkok","TH","Bangkok"],["Asia/Dushanbe","TJ","Dushanbe"],["Pacific/Fakaofo","TK","Fakaofo"],["Asia/Dili","TL","Dili"],["Asia/Ashgabat","TM","Ashgabat"],["Africa/Tunis","TN","Tunis"],["Pacific/Tongatapu","TO","Tongatapu"],["Europe/Istanbul","TR","Istanbul"],["America/Port_of_Spain","TT","Port of Spain"],["Pacific/Funafuti","TV","Funafuti"],["Asia/Taipei","TW","Taipei"],["Africa/Dar_es_Salaam","TZ","Dar es Salaam"],["Europe/Kyiv","UA","Kyiv"],["Africa/Kampala","UG","Kampala"],["Pacific/Midway","UM","Midway"],["Pacific/Wake","UM","Wake"],["America/New_York","US","New York"],["America/Detroit","US","Detroit"],["America/Kentucky/Louisville","US","Louisville"],["America/Kentucky/Monticello","US","Monticello"],["America/Indiana/Indianapolis","US","Indianapolis"],["America/Indiana/Vincennes","US","Vincennes"],["America/Indiana/Winamac","US","Winamac"],["America/Indiana/Marengo","US","Marengo"],["America/Indiana/Petersburg","US","Petersburg"],["America/Indiana/Vevay","US","Vevay"],["America/Chicago","US","Chicago"],["America/Indiana/Tell_City","US","Tell City"],["America/Indiana/Knox","US","Knox"],["America/Menominee","US","Menominee"],["America/North_Dakota/Center","US","Center"],["America/North_Dakota/New_Salem","US","New Salem"],["America/North_Dakota/Beulah","US","Beulah"],["America/Denver","US","Denver"],["America/Boise","US","Boise"],["America/Phoenix","US","Phoenix"],["America/Los_Angeles","US","Los Angeles"],["America/Anchorage","US","Anchorage"],["America/Juneau","US","Juneau"],["America/Sitka","US","Sitka"],["America/Metlakatla","US","Metlakatla"],["America/Yakutat","US","Yakutat"],["America/Nome","US","Nome"],["America/Adak","US","Adak"],["Pacific/Honolulu","US","Honolulu"],["America/Montevideo","UY","Montevideo"],["Asia/Samarkand","UZ","Samarkand"],["Asia/Tashkent","UZ","Tashkent"],["Europe/Vatican","VA","Vatican"],["America/St_Vincent","VC","St Vincent"],["America/Caracas","VE","Caracas"],["America/Tortola","VG","Tortola"],["America/St_Thomas","VI","St Thomas"],["Asia/Ho_Chi_Minh","VN","Ho Chi Minh"],["Pacific/Efate","VU","Efate"],["Pacific/Wallis","WF","Wallis"],["Pacific/Apia","WS","Apia"],["Asia/Aden","YE","Aden"],["Indian/Mayotte","YT","Mayotte"],["Africa/Johannesburg","ZA","Johannesburg"],["Africa/Lusaka","ZM","Lusaka"],["Africa/Harare","ZW","Harare"]] ;
+  var REGION_NAMES=null;
+  try{ if(typeof Intl.DisplayNames==='function') REGION_NAMES=new Intl.DisplayNames(['zh-CN'],{type:'region'}); }catch(e){}
+  function countryName(cc){
+    if(!cc) return '';
+    try{ return REGION_NAMES ? REGION_NAMES.of(cc) : cc; }catch(e){ return cc; }
+  }
+  function zoneOffset(tz, when){
+    try{
+      var parts=new Intl.DateTimeFormat('en-US',{timeZone:tz,hour12:false,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'}).formatToParts(when);
+      var o={}; parts.forEach(function(p){ o[p.type]=p.value; });
+      var h=parseInt(o.hour,10); if(h===24) h=0;
+      var asUTC=Date.UTC(parseInt(o.year,10),parseInt(o.month,10)-1,parseInt(o.day,10),h,parseInt(o.minute,10),parseInt(o.second,10));
+      return Math.round((asUTC-when.getTime())/60000);
+    }catch(e){ return null; }
+  }
+  function utcLabel(tz, when){
+    var m=zoneOffset(tz, when||new Date());
+    if(m===null) return 'UTC—';
+    var sign=m>=0?'+':'-', a=Math.abs(m);
+    return 'UTC'+sign+pad(Math.floor(a/60))+':'+pad(a%60);
+  }
+
+  var extraZones=[];
+  try{ extraZones=JSON.parse(localStorage.getItem('cubby_world_extra')||'[]')||[]; }catch(e){ extraZones=[]; }
+  extraZones=extraZones.filter(function(id){ return ALL_ZONES.some(function(z){return z[0]===id;}); });
+  var zoneEls=[];
+  function saveExtras(){ try{ localStorage.setItem('cubby_world_extra',JSON.stringify(extraZones)); }catch(e){} }
+  function addZoneCard(name, tzid, cc, removable){
+    var box=$('world');
+    var el=document.createElement('div'); el.className='zone';
+    el.innerHTML='<div class="city"><span class="nm"><b>'+esc(name)+'</b><span class="utc">UTC—</span></span><span class="day"></span></div>'+
+                 '<div class="time">--:--</div>';
+    box.appendChild(el);
+    var z={zone:tzid,cc:cc,time:el.querySelector('.time'),day:el.querySelector('.day'),utc:el.querySelector('.utc')};
+    if(removable){
+      var del=document.createElement('button'); del.className='del'; del.title='移除'; del.textContent='×';
+      del.onclick=function(e){ e.stopPropagation(); extraZones=extraZones.filter(function(x){return x!==tzid;}); saveExtras(); renderWorld(); updateWorld(new Date()); };
+      el.appendChild(del);
+    }
+    zoneEls.push(z);
+  }
+  function renderWorld(){
+    var box=$('world'); box.innerHTML=''; zoneEls=[];
+    ZONES.forEach(function(z){ addZoneCard(z[0],z[1],z[2],false); });
+    extraZones.forEach(function(id){
+      var meta=ALL_ZONES.filter(function(z){return z[0]===id;})[0];
+      if(!meta) return;
+      if(ZONES.some(function(z){return z[1]===id;})) return;
+      addZoneCard(meta[2],meta[0],meta[1],true);
+    });
+  }
+  function updateWorld(now){
+    zoneEls.forEach(function(z){
+      try{
+        var parts=new Intl.DateTimeFormat('zh-CN',{timeZone:z.zone,hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(now);
+        var h='',m='';
+        parts.forEach(function(p){ if(p.type==='hour')h=p.value; if(p.type==='minute')m=p.value; });
+        z.time.textContent=h+':'+m;
+        var dparts=new Intl.DateTimeFormat('zh-CN',{timeZone:z.zone,month:'2-digit',day:'2-digit',weekday:'short'}).formatToParts(now);
+        var mm='',dd='',wk='';
+        dparts.forEach(function(p){ if(p.type==='month')mm=p.value; if(p.type==='day')dd=p.value; if(p.type==='weekday')wk=p.value; });
+        var cn=countryName(z.cc);
+        z.day.textContent=mm+'/'+dd+' '+wk+(cn?' · '+cn:'');
+        z.utc.textContent=utcLabel(z.zone,now);
+      }catch(e){ z.time.textContent='—'; z.utc.textContent='UTC—'; }
+    });
+  }
+
+  // 时区选择器
+  function renderZoneList(q){
+    q=(q||'').trim().toLowerCase();
+    var rows=[];
+    ALL_ZONES.forEach(function(z){
+      var tzid=z[0], cc=z[1], city=z[2], cn=countryName(cc);
+      var hay=(city+' '+tzid+' '+cc+' '+cn).toLowerCase();
+      if(q && hay.indexOf(q)<0) return;
+      var cnl=cn.toLowerCase(), cyl=city.toLowerCase();
+      var score=q ? ((cnl===q||cyl===q)?0:((cnl.indexOf(q)===0||cyl.indexOf(q)===0)?1:2)) : 0;
+      rows.push({score:score,cn:cn,city:city,tzid:tzid,cc:cc,
+                 added:ZONES.some(function(x){return x[1]===tzid;}) || extraZones.indexOf(tzid)>=0});
+    });
+    rows.sort(function(a,b){ return a.score-b.score || a.cn.localeCompare(b.cn,'zh-CN') || a.city.localeCompare(b.city); });
+    var html='';
+    rows.forEach(function(r){
+      html+='<button class="zitem'+(r.added?' on':'')+'" data-tz="'+esc(r.tzid)+'">'+
+            '<span class="zi"><b>'+esc(r.city)+'</b><small>'+esc(r.cn||r.cc)+' · '+esc(r.tzid)+'</small></span>'+
+            '<span class="zu">'+utcLabel(r.tzid)+'</span></button>';
+    });
+    $('zoneList').innerHTML=html||'<div style="padding:18px;text-align:center;color:#94a3b8;font-size:12px">没有找到这个时区</div>';
+  }
+  function openZonePicker(){
+    renderZoneList('');
+    $('zoneSearch').value='';
+    $('zoneModal').classList.add('on');
+    setTimeout(function(){ $('zoneSearch').focus(); },50);
+  }
+  function closeZonePicker(){ $('zoneModal').classList.remove('on'); }
+  $('addZone').addEventListener('click', openZonePicker);
+  $('closeZone').addEventListener('click', closeZonePicker);
+  $('zoneModal').addEventListener('click', function(e){ if(e.target===$('zoneModal')) closeZonePicker(); });
+  $('zoneSearch').addEventListener('input', function(){ renderZoneList(this.value); });
+  $('zoneList').addEventListener('click', function(e){
+    var b=e.target.closest('.zitem'); if(!b || b.classList.contains('on')) return;
+    var id=b.getAttribute('data-tz');
+    if(extraZones.indexOf(id)<0 && !ZONES.some(function(z){return z[1]===id;})) extraZones.push(id);
+    saveExtras(); renderWorld(); updateWorld(new Date()); closeZonePicker();
+  });
+
+  function tick(){
+    var now=new Date();
+    $('clock').textContent=fmtTime(now);
+    $('dateLine').textContent=fmtDate(now);
+    $('nowTs').textContent=Math.floor(now.getTime()/1000);
+    updateWorld(now);
+  }
+
+  // 时间戳转换
+  function showConv(html){ $('convOut').innerHTML=html; }
+  $('tsToDate').addEventListener('click', function(){
+    var raw=$('tsIn').value.trim();
+    if(!raw){ showConv('先填一个时间戳'); return; }
+    var n=Number(raw);
+    if(!isFinite(n)){ showConv('这不是数字'); return; }
+    var ms = Math.abs(n) >= 1e12 ? n : n*1000;
+    var d=new Date(ms);
+    if(isNaN(d.getTime())){ showConv('时间戳超出范围'); return; }
+    showConv('本地：'+fmtDate(d)+' '+fmtTime(d)+'<br>UTC：'+d.toISOString().replace('T',' ').slice(0,19)+'<br>毫秒：'+Math.round(ms)+'<br>ISO：'+d.toISOString());
+  });
+  $('dateToTs').addEventListener('click', function(){
+    var v=$('dtIn').value; if(!v){ showConv('先选一个日期时间'); return; }
+    var d=new Date(v); if(isNaN(d.getTime())){ showConv('日期不合法'); return; }
+    showConv('秒：'+Math.floor(d.getTime()/1000)+'<br>毫秒：'+d.getTime()+'<br>UTC：'+d.toISOString().replace('T',' ').slice(0,19));
+  });
+  $('dtIn').addEventListener('change', function(){
+    if($('dtIn').value) $('dateToTs').click();
+  });
+  $('useNow').addEventListener('click', function(){
+    var now=new Date();
+    $('tsIn').value=Math.floor(now.getTime()/1000);
+    $('dtIn').value=toInput(now);
+  });
+
+  // 日期差
+  function dayNumber(str){
+    var p=str.split('-').map(Number); if(p.length!==3||!p[0]) return null;
+    return Math.floor(Date.UTC(p[0],p[1]-1,p[2])/86400000);
+  }
+  function updateDiff(){
+    var a=dayNumber($('d1').value), b=dayNumber($('d2').value);
+    if(a===null||b===null){ $('diffOut').textContent='选两个日期'; return; }
+    var diff=b-a, abs=Math.abs(diff);
+    var w=Math.floor(abs/7), d=abs%7;
+    var txt=(diff===0?'同一天':(diff>0?('相差 '+abs+' 天'):('早 '+abs+' 天（反过来算就是 +'+abs+'）')));
+    if(abs>=7) txt+=' · 约 '+w+' 周'+(d?' '+d+' 天':'');
+    $('diffOut').textContent=txt;
+  }
+  ['d1','d2'].forEach(function(id){ $(id).addEventListener('change', updateDiff); });
+
+  // 日期跳转（输入即更新，不用点按钮）
+  function jumpInfo(){
+    var v=$('jumpDate').value;
+    if(!v){ $('jumpOut').textContent='输入一个日期，下面会自动跳过去'; return; }
+    var p=v.split('-').map(Number);
+    if(p.length!==3 || !p[0]){ $('jumpOut').textContent='日期不合法'; return; }
+    var d=new Date(p[0],p[1]-1,p[2]);
+    if(isNaN(d.getTime())){ $('jumpOut').textContent='日期不合法'; return; }
+    var today=new Date(); today.setHours(0,0,0,0);
+    var days=Math.round((d.getTime()-today.getTime())/86400000);
+    var w=['日','一','二','三','四','五','六'][d.getDay()];
+    var doy=Math.floor((d-new Date(d.getFullYear(),0,0))/86400000);
+    var rel=days===0 ? '就是今天' : (days>0 ? '还有 '+days+' 天' : '已经过去 '+(-days)+' 天');
+    var ts=Math.floor(d.getTime()/1000);
+    $('jumpOut').innerHTML='<b>'+d.getFullYear()+' 年 '+(d.getMonth()+1)+' 月 '+d.getDate()+' 日 · 星期'+w+'</b><br>'+
+      rel+' · 今年第 '+doy+' 天<br>Unix：'+ts+' 秒';
+  }
+  $('jumpDate').addEventListener('input', jumpInfo);
+  $('jumpDate').addEventListener('change', jumpInfo);
+  $('jumpToday').addEventListener('click', function(){
+    var d=new Date();
+    $('jumpDate').value=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+    jumpInfo();
+  });
+
+  // 倒计时：先选单位，再填数字
+  var cdTimer=null, cdUnit=3600, cdUnitLabel='小时';
+  function pickUnit(btn){
+    cdUnit=parseInt(btn.getAttribute('data-unit'),10);
+    cdUnitLabel=btn.getAttribute('data-label');
+    Array.prototype.forEach.call($('cdUnits').children,function(b){ b.classList.toggle('on', b===btn); });
+  }
+  $('cdUnits').addEventListener('click', function(e){
+    var b=e.target.closest('[data-unit]'); if(b) pickUnit(b);
+  });
+  function drawCountdown(secs, label){
+    var d=Math.floor(secs/86400); secs%=86400;
+    var h=Math.floor(secs/3600); secs%=3600;
+    var m=Math.floor(secs/60); secs%=60;
+    $('countDigits').textContent=(d?d+' 天 ':'')+pad(h)+':'+pad(m)+':'+pad(secs);
+    $('countLab').textContent=label;
+  }
+  function startCountdown(){
+    var n=parseFloat($('cdNum').value);
+    if(!isFinite(n) || n<=0){ $('tmsg').textContent='先输入一个大于 0 的数字'; return; }
+    var secs=Math.round(n*cdUnit);
+    if(secs<=0){ $('tmsg').textContent='时间太短了'; return; }
+    if(cdTimer){ clearInterval(cdTimer); cdTimer=null; }
+    var end=Date.now()+secs*1000;
+    var label='倒计时 · '+n+' '+cdUnitLabel;
+    function frame(){
+      var left=end-Date.now();
+      if(left<=0){
+        $('countDigits').textContent='时间到';
+        $('countLab').textContent='倒计时结束';
+        clearInterval(cdTimer); cdTimer=null; return;
+      }
+      drawCountdown(Math.ceil(left/1000), label);
+    }
+    $('tmsg').textContent='';
+    frame(); cdTimer=setInterval(frame,1000);
+  }
+  $('startCount').addEventListener('click', startCountdown);
+  $('cdNum').addEventListener('keydown', function(e){ if(e.key==='Enter') startCountdown(); });
+  $('stopCount').addEventListener('click', function(){
+    if(cdTimer){ clearInterval(cdTimer); cdTimer=null; }
+    $('countLab').textContent='已停止';
+  });
+
+  // 初始化
+  var now=new Date();
+  $('tsIn').value=Math.floor(now.getTime()/1000);
+  $('dtIn').value=toInput(now);
+  var t1=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+  $('d1').value=t1.getFullYear()+'-'+pad(t1.getMonth()+1)+'-'+pad(t1.getDate());
+  var t2=new Date(t1.getTime()+30*86400000);
+  $('d2').value=t2.getFullYear()+'-'+pad(t2.getMonth()+1)+'-'+pad(t2.getDate());
+  updateDiff();
+  var jd=new Date();
+  $('jumpDate').value=jd.getFullYear()+'-'+pad(jd.getMonth()+1)+'-'+pad(jd.getDate());
+  jumpInfo();
+  renderWorld();
+  tick(); setInterval(tick,1000);
+})();
+</script>
+</body>
+</html>

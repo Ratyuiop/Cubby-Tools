@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>下载电脑版 · Cubby Tools</title>
+<style>
+:root{--ink:#14181f;--sub:#6b7280;--line:#e6e8ec;--acc:#2b6cf6;--acc2:#7fa5fb;--bg:#f6f7f9}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,-apple-system,sans-serif;line-height:1.65}
+a{color:inherit}
+.hero{background:radial-gradient(1200px 500px at 50% -10%,#274a8f 0%,#13213c 55%,#0d1526 100%);color:#fff;padding:22px 20px 86px;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);background-size:44px 44px;mask-image:linear-gradient(to bottom,rgba(0,0,0,.7),transparent 75%);pointer-events:none}
+.wrap{max-width:1020px;margin:0 auto;position:relative;z-index:2}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:54px}
+.logo{width:32px;height:32px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:3px;flex:none}
+.logo i{background:#5b8cff;border-radius:5px}
+.logo i:nth-child(2),.logo i:nth-child(3){background:#a9c4ff}
+.logo i:nth-child(4){background:#dbe6ff}
+.bn{font-size:15px;font-weight:700;letter-spacing:-.01em}
+.bn span{color:#8fa6cf;font-weight:500;margin-left:6px}
+.back{margin-left:auto;font-size:12.5px;color:#c9d6ef;text-decoration:none;border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:6px 13px;transition:.15s}
+.back:hover{background:rgba(255,255,255,.1)}
+.kicker{display:inline-flex;align-items:center;gap:7px;font-size:11px;letter-spacing:.12em;color:#ffd28a;border:1px solid rgba(255,210,138,.35);background:rgba(255,210,138,.1);padding:4px 10px;border-radius:999px;margin-bottom:16px}
+h1{font-size:clamp(28px,4.2vw,44px);line-height:1.18;letter-spacing:-.03em;font-weight:800}
+h1 em{font-style:normal;color:#9fc0ff}
+.lead{font-size:14px;color:#b7c6e2;margin-top:12px;max-width:560px}
+.detect{margin-top:22px;display:inline-flex;align-items:center;gap:9px;font-size:12.5px;color:#dbe7ff;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:9px 13px}
+.dot{width:7px;height:7px;border-radius:50%;background:#63e6a8;box-shadow:0 0 0 3px rgba(99,230,168,.18);flex:none}
+.detect b{color:#fff}
+.main{max-width:1020px;margin:-58px auto 0;padding:0 20px 70px;position:relative;z-index:3}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:24px;position:relative;box-shadow:0 18px 40px rgba(13,21,38,.08);display:flex;flex-direction:column}
+.card.recommend{border-color:#bcd0fb;box-shadow:0 18px 44px rgba(43,108,246,.13)}
+.flag{position:absolute;top:-11px;left:22px;font-size:11px;font-weight:700;background:#2b6cf6;color:#fff;border-radius:999px;padding:3px 10px;letter-spacing:.02em}
+.arch{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.chip{width:50px;height:50px;border-radius:14px;background:#eef3ff;display:grid;place-items:center;font-size:19px;font-weight:800;color:#1a4fd0;letter-spacing:-.04em}
+.card h2{font-size:20px;letter-spacing:-.02em;line-height:1.2}
+.card .tag{font-size:11.5px;color:var(--sub);margin-top:2px}
+.size{font-size:12px;color:var(--sub);border-top:1px solid #f0f2f5;padding-top:12px;margin-top:12px;display:flex;gap:14px;flex-wrap:wrap}
+.size b{color:var(--ink);font-variant-numeric:tabular-nums}
+.feat{list-style:none;margin:14px 0 18px;font-size:12.8px;color:#3f4756;display:grid;gap:7px}
+.feat li{display:flex;gap:7px}
+.feat li::before{content:"✓";color:#1f9d63;font-weight:800;flex:none}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;font-size:14px;font-weight:700;border-radius:11px;padding:12px 16px;background:#2b6cf6;color:#fff;transition:transform .12s,background .12s;margin-top:auto}
+.btn:hover{background:#1c5ae0}
+.btn:active{transform:scale(.985)}
+.btn.alt{background:#eef3ff;color:#1a4fd0}
+.btn.alt:hover{background:#e2ebff}
+.btn small{font-weight:500;font-size:11px;color:rgba(255,255,255,.75)}
+.meta{font-size:11px;color:#9aa2b1;text-align:center;margin-top:10px;word-break:break-all}
+.hintbar{margin-top:16px;background:#fbfcff;border:1px dashed #c9d6ea;border-radius:12px;padding:12px 15px;font-size:12px;color:#5b6270;line-height:1.8}
+.hintbar b{color:#1a4fd0}
+.sec{margin-top:30px}
+.sec h3{font-size:16px;letter-spacing:-.01em;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.sec h3 span{font-size:10.5px;font-weight:600;color:#8a92a0;border:1px solid var(--line);background:#fff;border-radius:999px;padding:2px 8px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.step{background:#fff;border:1px solid var(--line);border-radius:14px;padding:15px 16px}
+.step b{display:block;font-size:12px;color:#1a4fd0;margin-bottom:4px}
+.step p{font-size:12.5px;color:#4b5261;line-height:1.7}
+.faq{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.faq details{padding:14px 18px;border-bottom:1px solid #f0f2f5}
+.faq details:last-child{border-bottom:0}
+.faq summary{cursor:pointer;font-size:13.5px;font-weight:600;list-style:none;display:flex;justify-content:space-between;gap:10px}
+.faq summary::after{content:"+";color:#9aa2b1;font-weight:400}
+.faq details[open] summary::after{content:"−"}
+.faq p{font-size:12.5px;color:#5b6270;margin-top:8px;line-height:1.8}
+footer{text-align:center;font-size:11.5px;color:#9aa2b1;padding:0 20px 40px}
+@media(max-width:760px){.cards{grid-template-columns:1fr}.steps{grid-template-columns:1fr}.hero{padding-bottom:78px}.top{margin-bottom:40px}.card{padding:20px}}
+</style>
+</head>
+<body>
+<div class="hero">
+  <div class="wrap">
+    <div class="top">
+      <div class="logo"><i></i><i></i><i></i><i></i></div>
+      <div class="bn">Cubby Tools<span>/ 电脑版</span></div>
+      <a class="back" href="index.html">← 返回工具集</a>
+    </div>
+    <div class="kicker">WINDOWS · 离线可用 · 不用登录</div>
+    <h1>把工具箱<br>装到<em>电脑上</em></h1>
+    <div class="lead">集合 10 个内置工具，点开就是独立满屏窗口；网站名录、社区工具会在后台自动更新。装完不联网也能用。</div>
+    <div class="detect" id="detect"><span class="dot"></span><span id="detectText">正在识别你的系统…</span></div>
+  </div>
+</div>
+
+<div class="main">
+  <div class="cards">
+    <article class="card recommend" id="card64">
+      <span class="flag">最推荐</span>
+      <div class="arch"><div class="chip">64</div><div><h2>64 位版</h2><div class="tag">Windows 7 SP1 / 10 / 11 · x64</div></div></div>
+      <div class="size"><span>安装包 <b>86 MB</b></span><span>装完约 <b>300 MB</b></span></div>
+      <ul class="feat">
+        <li>现在的电脑基本都是 64 位，选这个</li>
+        <li>内存占用更宽裕，网页工具更流畅</li>
+        <li>支持全部 10 个内置工具与社区工具</li>
+      </ul>
+      <a class="btn" id="dl64" href="https://gitee.com/Ratyuiop/Cubby-Tools/releases/download/v1.0.0/CubbyTools-Setup-x64.exe">⬇ 下载 64 位安装包 <small>EXE</small></a>
+      <div class="meta">CubbyTools-Setup-x64.exe · SHA-1 481b9571…</div>
+    </article>
+
+    <article class="card" id="card86">
+      <div class="arch"><div class="chip">32</div><div><h2>32 位版</h2><div class="tag">Windows 7 SP1 / 10 / 11 · x86</div></div></div>
+      <div class="size"><span>安装包 <b>75 MB</b></span><span>装完约 <b>250 MB</b></span></div>
+      <ul class="feat">
+        <li>老电脑、32 位 Windows 必须选这个</li>
+        <li>64 位系统也能装，但更推荐 64 位版</li>
+        <li>功能一样，只是内存上限小一点</li>
+      </ul>
+      <a class="btn alt" id="dl86" href="https://gitee.com/Ratyuiop/Cubby-Tools/releases/download/v1.0.0/CubbyTools-Setup-x86.exe">⬇ 下载 32 位安装包 <small>EXE</small></a>
+      <div class="meta">CubbyTools-Setup-x86.exe · SHA-1 28792ee5…</div>
+    </article>
+  </div>
+
+  <div class="hintbar" id="hintbar"><b>不确定选哪个？</b> 右键「此电脑」→ 属性，看「系统类型」：写 64 位就下 64 位，写 32 位就下 32 位。实在分不清，先试 64 位，装不上再换 32 位。</div>
+
+  <section class="sec">
+    <h3>安装只要三步 <span>不需要管理员</span></h3>
+    <div class="steps">
+      <div class="step"><b>01 下载</b><p>点上面适合你的安装包，得到 `CubbyTools-Setup-x64.exe` 或 `x86.exe`。</p></div>
+      <div class="step"><b>02 双击</b><p>一路「下一步」，默认装到当前用户目录，不会弹管理员权限。</p></div>
+      <div class="step"><b>03 打开</b><p>桌面 / 开始菜单出现「Cubby Tools」，点开就是格子板。</p></div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <h3>装之前可能想问</h3>
+    <div class="faq">
+      <details open><summary>Windows 7 能用吗？</summary><p>能，要求 Win7 SP1 且系统打过补丁；32 位系统选 32 位版，64 位选 64 位版。Win10 / Win11 同样可用。</p></details>
+      <details><summary>提示「Windows 已保护你的电脑」怎么办？</summary><p>这是 SmartScreen 对没有数字签名的安装包的正常提示。点「更多信息」→「仍要运行」即可。</p></details>
+      <details><summary>装完数据在哪？卸载会删工具吗？</summary><p>程序装在 <code>%LOCALAPPDATA%\Programs\Cubby Tools</code>，你的工具和数据在 <code>%APPDATA%\CubbyTools</code>。卸载只删程序，数据保留。</p></details>
+      <details><summary>会偷偷联网吗？</summary><p>只在启动时后台检查版本、网站名录和社区工具清单，失败就静默用本地版本；工具内容都在本机处理，不上传。</p></details>
+      <details><summary>32 位和 64 位能装一起吗？</summary><p>不建议。两个装到同一目录会互相覆盖，保留一个就行。</p></details>
+    </div>
+  </section>
+</div>
+<footer>Cubby Tools · 本地优先的小工具箱 · 安装包由 NSIS 生成</footer>
+
+<script>
+(function(){
+  var frame=null, timer=null;
+  function startDownload(url, btn){
+    if(!url) return;
+    var old=btn.innerHTML;
+    btn.innerHTML='正在开始下载…';
+    setTimeout(function(){ btn.innerHTML=old; },2500);
+    try{
+      if(!frame){
+        frame=document.createElement('iframe');
+        frame.style.display='none';
+        frame.setAttribute('aria-hidden','true');
+        document.body.appendChild(frame);
+      }
+      frame.src=url;
+      clearTimeout(timer);
+      timer=setTimeout(function(){
+        if(frame){ frame.src='about:blank'; }
+      }, 300000);
+    }catch(e){
+      window.location.href=url;
+    }
+  }
+  [['dl64','https://gitee.com/Ratyuiop/Cubby-Tools/releases/download/v1.0.0/CubbyTools-Setup-x64.exe'],
+   ['dl86','https://gitee.com/Ratyuiop/Cubby-Tools/releases/download/v1.0.0/CubbyTools-Setup-x86.exe']].forEach(function(x){
+    var a=document.getElementById(x[0]); if(!a) return;
+    a.addEventListener('click',function(e){ e.preventDefault(); startDownload(x[1],a); });
+  });
+})();
+</script>
+
+<script>
+(function(){
+  var ua=navigator.userAgent||"";
+  var isWin=/Windows/i.test(ua);
+  var is64=/Win64|x64|WOW64|ARM64/i.test(ua);
+  var t=document.getElementById('detectText');
+  var d=document.getElementById('detect');
+  var c64=document.getElementById('card64'), c86=document.getElementById('card86');
+  var flag=c64.querySelector('.flag');
+  if(!isWin){
+    t.innerHTML='你当前不像是在 Windows 上，这两个安装包是给 <b>Windows</b> 电脑用的。';
+    return;
+  }
+  if(is64){
+    t.innerHTML='检测到 <b>64 位 Windows</b>，建议下载 64 位版。';
+    c86.classList.remove('recommend');
+  }else{
+    t.innerHTML='检测到 <b>32 位 Windows</b>，请下载 32 位版（64 位版装不上）。';
+    flag.remove();
+    c64.classList.remove('recommend'); c86.classList.add('recommend');
+    var f=document.createElement('span'); f.className='flag'; f.textContent='适合你的系统'; c86.appendChild(f);
+  }
+})();
+</script>
+</body>
+</html>

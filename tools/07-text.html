@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>07 文本处理盒</title>
+<style>
+:root{--bg:#f5f7fa;--card:#fff;--ink:#14181f;--sub:#6b7280;--line:#e6e8ec;--acc:#2b6cf6;--acc2:#5b8dff;--ok:#16a34a}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:radial-gradient(1100px 480px at 92% -10%,#e9f0ff 0,transparent 60%),var(--bg);color:var(--ink);font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,-apple-system,sans-serif;line-height:1.6;padding:30px 18px 64px}
+.wrap{max-width:1180px;margin:0 auto}
+.badge{display:inline-block;font-size:12px;color:var(--acc);background:#e8f0ff;border:1px solid #cfdefe;padding:3px 10px;border-radius:999px;margin-bottom:8px}
+h1{font-size:30px;letter-spacing:-.02em}
+.sub{color:var(--sub);font-size:13px;margin-top:4px}
+.layout{display:grid;grid-template-columns:1.45fr .95fr;gap:16px;margin-top:20px;align-items:start}
+@media(max-width:980px){.layout{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 10px 30px rgba(20,24,31,.05)}
+.card h2{font-size:14px;display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--acc)}
+textarea{width:100%;min-height:520px;border:1px solid var(--line);border-radius:14px;padding:14px 16px;font-size:14px;line-height:1.8;font-family:"SFMono-Regular",Consolas,"Microsoft YaHei",monospace;outline:none;resize:vertical;background:#fcfdff;color:var(--ink)}
+textarea:focus{border-color:var(--acc);box-shadow:0 0 0 3px rgba(43,108,246,.1);background:#fff}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btn{border:1px solid var(--line);background:#fff;color:var(--ink);padding:8px 13px;border-radius:9px;font-size:13px;cursor:pointer;transition:.15s;font-family:inherit}
+.btn:hover{border-color:#c9d6f6;background:#f8faff}
+.btn.primary{background:linear-gradient(180deg,var(--acc2),var(--acc));border-color:var(--acc);color:#fff;box-shadow:0 5px 14px rgba(43,108,246,.25)}
+.btn:active{transform:translateY(1px)}
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.stat{background:#f7f9fc;border:1px solid #edf0f5;border-radius:12px;padding:10px 12px}
+.stat b{display:block;font-size:20px;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.stat span{font-size:11px;color:var(--sub)}
+.ops{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+.op{border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 10px;font-size:12.5px;cursor:pointer;text-align:left;transition:.15s;font-family:inherit;color:var(--ink)}
+.op:hover{border-color:#bcd0fb;background:#f5f9ff;color:var(--acc)}
+.op:active{transform:translateY(1px)}
+label{display:block;font-size:12px;color:var(--sub);margin:12px 0 6px}
+input[type=text]{width:100%;border:1px solid var(--line);border-radius:10px;padding:9px 11px;font-size:13px;outline:none;font-family:inherit}
+input[type=text]:focus{border-color:var(--acc);box-shadow:0 0 0 3px rgba(43,108,246,.1)}
+.check{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--sub);margin-top:10px;cursor:pointer;user-select:none}
+.check input{accent-color:var(--acc);width:15px;height:15px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.msg{font-size:12px;color:var(--ok);min-height:18px;margin-top:10px}
+.foot{margin-top:26px;text-align:center;font-size:12px;color:#9aa3b2}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <span class="badge">CUBBY TOOLS · 07</span>
+    <h1>文本处理盒</h1>
+    <div class="sub">粘一段文字进来：统计、去重、排序、替换、格式化 JSON，都在本地做完。</div>
+  </header>
+
+  <div class="layout">
+    <section class="card">
+      <h2><span class="dot"></span>文本</h2>
+      <textarea id="ta" placeholder="把要处理的文字粘进来…"></textarea>
+      <div class="toolbar">
+        <button class="btn primary" id="copy">复制结果</button>
+        <button class="btn" id="undo">撤销一步</button>
+        <button class="btn" id="clear">清空</button>
+        <span class="msg" id="msg"></span>
+      </div>
+    </section>
+
+    <aside>
+      <section class="card">
+        <h2><span class="dot" style="background:#16a34a"></span>实时统计</h2>
+        <div class="stats">
+          <div class="stat"><b id="nChar">0</b><span>字符（含空格）</span></div>
+          <div class="stat"><b id="nNoSpace">0</b><span>字符（不含空格）</span></div>
+          <div class="stat"><b id="nLine">0</b><span>行数</span></div>
+          <div class="stat"><b id="nCn">0</b><span>中文字</span></div>
+          <div class="stat"><b id="nWord">0</b><span>英文单词</span></div>
+          <div class="stat"><b id="nNum">0</b><span>数字</span></div>
+        </div>
+      </section>
+
+      <section class="card" style="margin-top:14px">
+        <h2><span class="dot" style="background:#d97706"></span>一键处理</h2>
+        <div class="ops">
+          <button class="op" data-act="trim">去首尾空格</button>
+          <button class="op" data-act="blank">删空行</button>
+          <button class="op" data-act="uniq">按行去重</button>
+          <button class="op" data-act="sort">按行排序 A→Z</button>
+          <button class="op" data-act="sortlen">按长度排序</button>
+          <button class="op" data-act="reverse">行序反转</button>
+          <button class="op" data-act="upper">转大写</button>
+          <button class="op" data-act="lower">转小写</button>
+          <button class="op" data-act="json">JSON 美化</button>
+          <button class="op" data-act="jsonmin">JSON 压缩</button>
+          <button class="op" data-act="number">给每行加序号</button>
+          <button class="op" data-act="quote">每行加「」</button>
+        </div>
+      </section>
+
+      <section class="card" style="margin-top:14px">
+        <h2><span class="dot" style="background:#8b5cf6"></span>查找替换</h2>
+        <label>查找</label>
+        <input type="text" id="find" placeholder="要替换的内容">
+        <label>替换成</label>
+        <input type="text" id="repl" placeholder="留空 = 删除">
+        <label class="check"><input type="checkbox" id="regex">当作正则表达式（\n 表示换行）</label>
+        <div class="row" style="margin-top:12px">
+          <button class="btn primary" id="doReplace" style="padding:7px 14px">全部替换</button>
+          <span class="msg" id="rmsg"></span>
+        </div>
+      </section>
+    </aside>
+  </div>
+
+  <div class="foot">Cubby Tools · 07 文本处理盒 · 本地处理，不上传</div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var $=function(id){return document.getElementById(id);};
+  var ta=$('ta'), msg=$('msg'), rmsg=$('rmsg');
+  var history=[];
+
+  function setText(v, note){
+    history.push(ta.value);
+    if(history.length>20) history.shift();
+    ta.value=v;
+    stats();
+    if(note){ msg.textContent=note; setTimeout(function(){msg.textContent='';},1500); }
+  }
+  function stats(){
+    var v=ta.value;
+    var cn=(v.match(/[\u4e00-\u9fa5]/g)||[]).length;
+    var words=(v.match(/[A-Za-z]+(?:['-][A-Za-z]+)*/g)||[]).length;
+    var nums=(v.match(/\d+(?:\.\d+)?/g)||[]).length;
+    $('nChar').textContent=v.length;
+    $('nNoSpace').textContent=v.replace(/\s/g,'').length;
+    $('nLine').textContent=v? v.split(/\r?\n/).length : 0;
+    $('nCn').textContent=cn;
+    $('nWord').textContent=words;
+    $('nNum').textContent=nums;
+  }
+  ta.addEventListener('input', stats);
+
+  $('copy').addEventListener('click', function(){
+    if(!ta.value){ msg.textContent='没有内容可复制'; return; }
+    var btn=this, old=btn.textContent;
+    var done=function(){ btn.textContent='已复制'; setTimeout(function(){btn.textContent=old;},1200); };
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(ta.value).then(done).catch(fallback);
+    }else{ fallback(); }
+    function fallback(){
+      ta.select(); try{ document.execCommand('copy'); done(); }catch(e){ msg.textContent='复制失败，手动选中吧'; }
+    }
+  });
+  $('undo').addEventListener('click', function(){
+    if(!history.length){ msg.textContent='没有可撤销的操作'; return; }
+    ta.value=history.pop(); stats(); msg.textContent='已撤销';
+    setTimeout(function(){msg.textContent='';},1200);
+  });
+  $('clear').addEventListener('click', function(){
+    if(!ta.value) return;
+    history.push(ta.value); ta.value=''; stats();
+  });
+
+  var ACTIONS={
+    trim: function(v){ return v.split(/\r?\n/).map(function(l){return l.replace(/^\s+|\s+$/g,'');}).join('\n'); },
+    blank: function(v){ return v.split(/\r?\n/).filter(function(l){return l.trim()!=='';}).join('\n'); },
+    uniq: function(v){ var out=[]; var seen={}; v.split(/\r?\n/).forEach(function(l){ if(!seen[l]){ seen[l]=1; out.push(l); } }); return out.join('\n'); },
+    sort: function(v){ return v.split(/\r?\n/).sort(function(a,b){return a.localeCompare(b,'zh');}).join('\n'); },
+    sortlen: function(v){ return v.split(/\r?\n/).sort(function(a,b){return a.length-b.length;}).join('\n'); },
+    reverse: function(v){ return v.split(/\r?\n/).reverse().join('\n'); },
+    upper: function(v){ return v.toUpperCase(); },
+    lower: function(v){ return v.toLowerCase(); },
+    json: function(v){ return JSON.stringify(JSON.parse(v), null, 2); },
+    jsonmin: function(v){ return JSON.stringify(JSON.parse(v)); },
+    number: function(v){ return v.split(/\r?\n/).map(function(l,i){return (i+1)+'. '+l;}).join('\n'); },
+    quote: function(v){ return v.split(/\r?\n/).map(function(l){return '「'+l+'」';}).join('\n'); }
+  };
+  document.querySelector('.ops').addEventListener('click', function(e){
+    var b=e.target.closest('[data-act]'); if(!b) return;
+    var act=b.getAttribute('data-act');
+    try{
+      var out=ACTIONS[act](ta.value);
+      setText(out, '已处理：'+b.textContent);
+    }catch(err){
+      msg.textContent='处理失败：'+(err.message||'内容格式不对');
+      setTimeout(function(){msg.textContent='';},2500);
+    }
+  });
+
+  $('doReplace').addEventListener('click', function(){
+    var f=$('find').value, r=$('repl').value, isRe=$('regex').checked;
+    if(!f){ rmsg.textContent='先填要查找的内容'; return; }
+    try{
+      var re=isRe? new RegExp(f,'g') : new RegExp(f.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'g');
+      var out=ta.value.replace(re,r);
+      if(out===ta.value){ rmsg.textContent='没有找到匹配内容'; return; }
+      setText(out);
+      rmsg.textContent='替换完成';
+    }catch(err){ rmsg.textContent='正则写错了：'+err.message; }
+  });
+
+  stats();
+})();
+</script>
+</body>
+</html>
