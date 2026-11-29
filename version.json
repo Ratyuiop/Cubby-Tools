@@ -1,0 +1,13 @@
+{
+  "version": "2026.11.29-1625",
+  "updated": "2026-11-29 16:25:33",
+  "count": 2406,
+  "station": "index.html",
+  "station_sha1": "921d94e7dbd14686e57ec11b80eec5df88024d57",
+  "sites": "data/sites.json",
+  "sites_sha1": "0cbdfa67dd43ad206bed533514c085be35dffc55",
+  "fingerprint": "921d94e7dbd10cbdfa67dd43fa60170d",
+  "community": "tools/manifest.json",
+  "community_version": "fa60170d5f4d",
+  "community_sha1": "fa60170d5f4d3812ffe6946b7e4b51a47bc09c2e"
+}
