@@ -1,0 +1,18 @@
+name = "cubby-community"
+main = "worker.js"
+compatibility_date = "2026-01-01"
+
+[vars]
+GITHUB_REPO = "Ratyuiop/Cubby-Tools"
+BRANCH = "main"
+ALLOW_ORIGIN = "*"
+AUTO_APPROVE = "1"
+MAX_BYTES = "307200"
+
+# Token 不要写在这里，用命令行设置：
+#   npx wrangler secret put GITHUB_TOKEN
+#
+# 可选：给每个 IP 做每日 20 次限制
+# [[kv_namespaces]]
+# binding = "RATE"
+# id = "你的 KV 命名空间 id"
