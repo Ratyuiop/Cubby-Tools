@@ -185,7 +185,7 @@ const BUILTIN = [{"id": "b1", "name": "01 全球域名后缀", "emoji": "🌐", 
 
   function emojis(){ try{ return JSON.parse(localStorage.getItem('cubby-station-emoji')||'{}'); }catch(e){ return {}; } }
   function all(){ var em=emojis();
-    return BUILTIN.map(function(b){ return {id:b.id,name:(names()[b.id]||b.name),emoji:(em[b.id]||b.emoji),html:b.html,builtin:true,size:b.html.length}; })
+    return BUILTIN.map(function(b){ return {id:b.id,name:(names()[b.id]||b.name),emoji:(em[b.id]||b.emoji),html:b.html,file:b.file,builtin:true,size:(b.html?b.html.length:0)}; })
       .concat(userTools.map(function(t){ return {id:t.id,name:(names()[t.id]||t.name),emoji:(em[t.id]||t.emoji),html:t.html,builtin:false,size:t.size}; })); }
 
   function openDB(){ return new Promise(function(res,rej){ if(dbp) return res(dbp);
@@ -387,19 +387,32 @@ const BUILTIN = [{"id": "b1", "name": "01 全球域名后缀", "emoji": "🌐", 
       .catch(function(){ toast('删除失败'); });
   });
 
+  function showTool(w, t, h){
+    w.document.open(); w.document.write(harden(h)); w.document.close();
+    try{ w.document.title=t.name; }catch(e){}
+    toast('已在新标签页打开：'+t.name);
+  }
   function openTool(id){
     var t=all().find(function(x){return x.id===id;}); if(!t) return;
     var w=null;
     try{ w=window.open('','_blank'); }catch(e){ w=null; }
-    if(w){
-      w.document.open(); w.document.write(harden(t.html)); w.document.close();
-      try{ w.document.title=t.name; }catch(e){}
-      toast('已在新标签页打开：'+t.name);
-      return;
-    }
-    // 弹窗被拦：就地全屏打开
-    viewId=id; $('vname').textContent=t.name;
-    var fr=$('vf'); fr.removeAttribute('src'); fr.srcdoc=harden(t.html);
+    if(t.html){ if(w) showTool(w,t,t.html); else openInView(t,t.html); return; }
+    // 轻量主站：点击时才拉取工具本体，避免首页背 5MB
+    toast('正在加载 '+t.name+' …');
+    fetch(t.file).then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.text(); })
+      .then(function(h){
+        if(!h || h.length<100) throw new Error('文件为空');
+        t.html=h;
+        if(w) showTool(w,t,h); else openInView(t,h);
+      }).catch(function(e){
+        if(w){ try{ w.close(); }catch(x){} }
+        toast('加载失败：'+(e&&e.message||'网络错误')+'，再点一次试试');
+      });
+    return;
+  }
+  function openInView(t,h){
+    viewId=t.id; $('vname').textContent=t.name;
+    var fr=$('vf'); fr.removeAttribute('src'); fr.srcdoc=harden(h);
     $('view').classList.add('on'); toast('弹窗被拦了，先在当前页全屏打开');
   }
   function closeView(){
