@@ -11,6 +11,7 @@
 
 import json
 import os
+import shutil
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 INDEX = os.path.join(ROOT, "index.html")
@@ -27,6 +28,7 @@ FILES = {
     "b8": ("08-color.html", "08 颜色实验室", "🎨"),
     "b9": ("09-random.html", "09 随机抽签器", "🎲"),
     "b10": ("10-time.html", "10 时间工具箱", "⏰"),
+    "b11": ("11-weather.html", "11 天气 · 中国气象局实况", "🌤️"),
 }
 
 
@@ -48,12 +50,13 @@ def main():
             print("跳过（缺文件）：", fname)
             continue
         it = old.get(tid) or {"id": tid, "builtin": True}
-        it["html"] = read(path)
+        it.pop("html", None)
+        it["file"] = "tools/" + fname
         it["name"] = name
         it["emoji"] = emoji
         it["builtin"] = True
         items.append(it)
-        print("已内嵌：%s（%.0f KB）" % (name, len(it["html"]) / 1024))
+        print("已登记：%s -> %s（%.0f KB）" % (name, it["file"], os.path.getsize(path) / 1024))
 
     raw = json.dumps(items, ensure_ascii=False)
     raw = raw.replace("</script", "<\\/script").replace("</SCRIPT", "<\\/SCRIPT")
@@ -67,6 +70,18 @@ def main():
         with open(DESKTOP_STATION, "w", encoding="utf-8") as f:
             f.write(new)
         print("已同步 desktop/pages/station.html")
+
+        # 桌面版按需加载 tools/ 和 data/，随安装包一起带上
+        dst_tools = os.path.join(ROOT, "desktop", "pages", "tools")
+        if os.path.isdir(dst_tools):
+            shutil.rmtree(dst_tools)
+        shutil.copytree(os.path.join(ROOT, "tools"), dst_tools)
+        dst_data = os.path.join(ROOT, "desktop", "pages", "data")
+        if os.path.isdir(os.path.join(ROOT, "data")):
+            if os.path.isdir(dst_data):
+                shutil.rmtree(dst_data)
+            shutil.copytree(os.path.join(ROOT, "data"), dst_data)
+        print("已同步 desktop/pages/tools 与 data")
 
 
 if __name__ == "__main__":
