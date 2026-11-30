@@ -50,7 +50,7 @@ export default {
       }
       const html = body.html;
       const bytes = new TextEncoder().encode(html);
-      const max = parseInt(env.MAX_BYTES || "307200", 10);
+      const max = parseInt(env.MAX_BYTES || "1048576", 10);
       if (bytes.length > max) {
         return json({ error: "HTML 太大了，最多 " + Math.round(max / 1024) + " KB" }, 413, cors);
       }
