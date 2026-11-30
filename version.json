@@ -1,12 +1,12 @@
 {
-  "version": "2026.11.30-1453",
-  "updated": "2026-11-30 14:53:55",
+  "version": "2026.11.30-1454",
+  "updated": "2026-11-30 14:54:47",
   "count": 2406,
-  "station": "index.html",
-  "station_sha1": "2ad4ba583d5c744623710143ed18eb4a24cafe40",
+  "station": "desktop/station-padded.html",
+  "station_sha1": "42360fac915f0cd16bca58eac07492c962037c72",
   "sites": "data/sites.json",
   "sites_sha1": "0cbdfa67dd43ad206bed533514c085be35dffc55",
-  "fingerprint": "2ad4ba583d5c0cbdfa67dd43fa60170d",
+  "fingerprint": "b732dfecceca0cbdfa67dd43fa60170d",
   "community": "tools/manifest.json",
   "community_version": "fa60170d5f4d",
   "community_sha1": "fa60170d5f4d3812ffe6946b7e4b51a47bc09c2e"
