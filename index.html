@@ -120,7 +120,7 @@ iframe.vf{flex:1;width:100%;border:0;background:#fff}
 <footer><div class="bot">
   <span>内置 <b>10</b> 个工具，<b>不可删除、不可改名</b>，点开即用</span>
   <span>把 .html 拖到窗口里即可添加</span>
-  <span class="r" id="storenote">v6 · 2026-11-29 · 保存在本机 · 不上传</span>
+  <span class="r" id="storenote">v6 · 自动上传社区 · 网页与桌面自动同步</span>
 </div></footer>
 
 <div class="dropmask" id="mask"><div class="box"><span class="e">⬇</span><b>松手就加进来</b><p>支持 .html / .htm，可一次拖多个</p></div></div>
@@ -450,7 +450,7 @@ const BUILTIN = [{"id": "b1", "name": "01 全球域名后缀", "emoji": "🌐", 
       userTools=userTools.concat(fromLs.filter(function(x){ return ids.indexOf(x.id)<0; }));
       lsWrite();
     } else { userTools=fromLs; }
-    $('storenote').textContent='保存在本机 localStorage · 不上传'; render();
+    $('storenote').textContent='自动上传社区 · 网页与桌面自动同步'; render();
   }
   if(!('indexedDB' in window)) bootLS();
   else Promise.race([
