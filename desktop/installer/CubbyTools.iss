@@ -7,7 +7,7 @@
   #define MyArch "x64"
 #endif
 #define MyAppName "Cubby Tools"
-#define MyAppVersion "1.0.0"
+#define MyAppVersion "2026.11.30"
 #define MyAppPublisher "Cubby Tools"
 #define MyAppExeName "CubbyTools.exe"
 
