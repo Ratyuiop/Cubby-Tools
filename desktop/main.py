@@ -18,6 +18,10 @@ import sys
 import json
 import time
 import glob
+import base64
+import shutil
+import tempfile
+import subprocess
 import posixpath
 import threading
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
@@ -712,6 +716,18 @@ class StationWindow(QMainWindow):
 
 # ---------------------------------------------------------------- 应用内核
 
+def _ffmpeg_exe():
+    """优先用打包进来的 imageio-ffmpeg，其次用系统 PATH 里的 ffmpeg。"""
+    try:
+        import imageio_ffmpeg
+        exe = imageio_ffmpeg.get_ffmpeg_exe()
+        if exe and os.path.exists(exe):
+            return exe
+    except Exception:
+        pass
+    return shutil.which("ffmpeg") or ""
+
+
 class Host(QObject):
     def __init__(self, app):
         super().__init__(app)
@@ -724,6 +740,70 @@ class Host(QObject):
     @pyqtSlot(str, str)
     def openHtml(self, html, title):
         self.app.open_html(html, title)
+
+    @pyqtSlot(str, str, str, str, result=str)
+    def convertVideo(self, name, b64, fmt, crf):
+        """桌面版本机 FFmpeg 转码；返回 JSON（b64 结果），不经过任何服务器。"""
+        fmt = (fmt or "mp4").lower()
+        if fmt not in ("mp4", "webm", "gif", "mp3"):
+            return json.dumps({"ok": False, "error": "不支持的输出格式"}, ensure_ascii=False)
+        try:
+            crf = max(14, min(32, int(crf or 23)))
+        except Exception:
+            crf = 23
+        try:
+            raw = base64.b64decode((b64 or "").split(",")[-1])
+            if len(raw) > 400 * 1024 * 1024:
+                return json.dumps({"ok": False, "error": "视频超过 400MB，先裁短一点再转"}, ensure_ascii=False)
+            suffix = os.path.splitext(name or "")[1].lower()
+            if suffix not in (".mp4", ".mov", ".mkv", ".avi", ".webm", ".m4v", ".flv", ".wmv"):
+                suffix = ".mp4"
+            tmpdir = os.path.join(USER_DIR, "video_tmp")
+            os.makedirs(tmpdir, exist_ok=True)
+            fd, inp = tempfile.mkstemp(prefix="in_", suffix=suffix, dir=tmpdir)
+            with os.fdopen(fd, "wb") as f:
+                f.write(raw)
+            out = tempfile.mktemp(prefix="out_", suffix="." + fmt, dir=tmpdir)
+            exe = _ffmpeg_exe()
+            if not exe:
+                return json.dumps({"ok": False, "error": "电脑版没找到 FFmpeg，请重新安装最新版"}, ensure_ascii=False)
+            cmd = [exe, "-y", "-hide_banner", "-loglevel", "error", "-i", inp]
+            if fmt == "mp4":
+                cmd += ["-c:v", "libx264", "-preset", "medium", "-crf", str(crf),
+                        "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart"]
+            elif fmt == "webm":
+                cmd += ["-c:v", "libvpx-vp9", "-crf", str(crf), "-b:v", "0",
+                        "-c:a", "libopus", "-b:a", "96k"]
+            elif fmt == "gif":
+                cmd += ["-vf", "fps=12,scale=640:-1:flags=lanczos", "-an", "-loop", "0"]
+            else:
+                cmd += ["-vn", "-c:a", "libmp3lame", "-b:a", "192k"]
+            cmd += [out]
+            r = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=1800)
+            if r.returncode != 0 or not os.path.exists(out) or os.path.getsize(out) == 0:
+                err = (r.stderr or b"").decode("utf-8", "ignore")[-600:]
+                return json.dumps({"ok": False, "error": "FFmpeg 转换失败：" + (err or "未知错误")}, ensure_ascii=False)
+            size = os.path.getsize(out)
+            if size > 300 * 1024 * 1024:
+                return json.dumps({"ok": False, "error": "转换结果超过 300MB，换小体积画质或裁短再转"}, ensure_ascii=False)
+            with open(out, "rb") as f:
+                data = base64.b64encode(f.read()).decode("ascii")
+            mime = {"mp4": "video/mp4", "webm": "video/webm", "gif": "image/gif", "mp3": "audio/mpeg"}[fmt]
+            base = os.path.splitext(os.path.basename(name or "video"))[0] or "video"
+            return json.dumps({"ok": True, "b64": data, "mime": mime,
+                               "name": base + "." + fmt, "size": size}, ensure_ascii=False)
+        except subprocess.TimeoutExpired:
+            return json.dumps({"ok": False, "error": "转换超过 30 分钟，已停止"}, ensure_ascii=False)
+        except Exception as e:
+            return json.dumps({"ok": False, "error": str(e)}, ensure_ascii=False)
+        finally:
+            try:
+                if 'inp' in locals() and os.path.exists(inp):
+                    os.remove(inp)
+                if 'out' in locals() and os.path.exists(out):
+                    os.remove(out)
+            except Exception:
+                pass
 
 
 class CubbyApp(QObject):
