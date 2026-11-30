@@ -1194,9 +1194,10 @@ a{color:inherit}
     return '';
   }
 
-  function savePlace(lat,lon,name){
+  function savePlace(lat,lon,name,picked){
     state.lat=lat; state.lon=lon; state.name=name;
-    try{ localStorage.setItem(state.placeKey, JSON.stringify({lat:lat,lon:lon,name:name})); }catch(e){}
+    var ip = (picked===undefined) ? !!state.userPicked : !!picked;
+    try{ localStorage.setItem(state.placeKey, JSON.stringify({lat:lat,lon:lon,name:name,picked:ip})); }catch(e){}
     $('cityName').textContent = name;
     $('cityName').title = name;
   }
@@ -1237,7 +1238,7 @@ a{color:inherit}
 
     function use(lat,lon,name){
       if(settled) return;
-      settled = true; state.source='ip'; state.accuracy=null;
+      settled = true; state.source='ip'; state.accuracy=null; state.userPicked=false;
       savePlace(lat,lon,name || '当前位置');
       loadWeather(true, true);
       reverseName(lat,lon,false).then(function(r){
@@ -1654,6 +1655,7 @@ a{color:inherit}
     try{ saved = JSON.parse(localStorage.getItem(state.placeKey)||'null'); }catch(e){}
     if(saved && saved.lat!=null && saved.lon!=null){
       state.lat=saved.lat; state.lon=saved.lon; state.name=saved.name||'上次位置';
+      state.userPicked=!!saved.picked;
       $('cityName').textContent = state.name;
       if(state.name === '当前位置'){
         reverseName(state.lat,state.lon,true).then(function(r){
@@ -1667,6 +1669,7 @@ a{color:inherit}
       }else{
         loadWeather(true);
       }
+      if(!state.userPicked){ setTimeout(function(){ browserLocate(true); }, 700); }
     }else{
       // 第一次打开：IP 先出结果，同时尝试浏览器高精度定位；浏览器成功会覆盖 IP
       ipLocate();
