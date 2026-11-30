@@ -170,7 +170,7 @@ iframe.vf{flex:1;width:100%;border:0;background:#fff}
 <script>
 /* 社区上传网关地址；留空 = 只存在本机，不共享。部署 community-worker 后填这里 */
 window.CUBBY_UPLOAD_URL = "https://cubby-community.pages.dev";
-const BUILTIN = [{"id": "b1", "name": "01 全球域名后缀", "emoji": "🌐", "builtin": true, "file": "tools/01-domain.html"}, {"id": "b2", "name": "02 计算器与单位换算", "emoji": "🧮", "builtin": true, "file": "tools/02-calc.html"}, {"id": "b3", "name": "03 网站搜索", "emoji": "🔎", "builtin": true, "file": "tools/03-search.html"}, {"id": "b4", "name": "04 格式转换器", "emoji": "🔄", "builtin": true, "file": "tools/04-convert.html"}, {"id": "b5", "name": "05 图片小工具", "emoji": "🖼️", "builtin": true, "file": "tools/05-image.html"}, {"id": "b6", "builtin": true, "name": "06 二维码工坊", "emoji": "🔗", "file": "tools/06-qr.html"}, {"id": "b7", "builtin": true, "name": "07 文本处理盒", "emoji": "📝", "file": "tools/07-text.html"}, {"id": "b8", "builtin": true, "name": "08 颜色实验室", "emoji": "🎨", "file": "tools/08-color.html"}, {"id": "b9", "builtin": true, "name": "09 随机抽签器", "emoji": "🎲", "file": "tools/09-random.html"}, {"id": "b10", "builtin": true, "name": "10 时间工具箱", "emoji": "⏰", "file": "tools/10-time.html"}, {"id": "b11", "name": "11 天气 · 中国气象局实况", "emoji": "🌤️", "builtin": true, "file": "tools/11-weather.html"}];
+const BUILTIN = [{"id": "b1", "name": "01 全球域名后缀", "emoji": "🌐", "builtin": true, "file": "tools/01-domain.html"}, {"id": "b2", "name": "02 计算器与单位换算", "emoji": "🧮", "builtin": true, "file": "tools/02-calc.html"}, {"id": "b3", "name": "03 网站搜索", "emoji": "🔎", "builtin": true, "file": "tools/03-search.html"}, {"id": "b4", "name": "04 格式转换器", "emoji": "🔄", "builtin": true, "file": "tools/04-convert.html"}, {"id": "b5", "name": "05 网页 PS", "emoji": "🖼️", "builtin": true, "file": "tools/05-image.html"}, {"id": "b6", "builtin": true, "name": "06 二维码工坊", "emoji": "🔗", "file": "tools/06-qr.html"}, {"id": "b7", "builtin": true, "name": "07 文本处理盒", "emoji": "📝", "file": "tools/07-text.html"}, {"id": "b8", "builtin": true, "name": "08 颜色实验室", "emoji": "🎨", "file": "tools/08-color.html"}, {"id": "b9", "builtin": true, "name": "09 随机抽签器", "emoji": "🎲", "file": "tools/09-random.html"}, {"id": "b10", "builtin": true, "name": "10 时间工具箱", "emoji": "⏰", "file": "tools/10-time.html"}, {"id": "b11", "name": "11 天气 · 双定位", "emoji": "🌤️", "builtin": true, "file": "tools/11-weather.html"}];
 </script>
 <script>
 (function(){
@@ -185,7 +185,7 @@ const BUILTIN = [{"id": "b1", "name": "01 全球域名后缀", "emoji": "🌐", 
 
   function emojis(){ try{ return JSON.parse(localStorage.getItem('cubby-station-emoji')||'{}'); }catch(e){ return {}; } }
   function all(){ var em=emojis();
-    return BUILTIN.map(function(b){ return {id:b.id,name:(names()[b.id]||b.name),emoji:(em[b.id]||b.emoji),html:b.html,builtin:true,size:b.html.length}; })
+    return BUILTIN.map(function(b){ return {id:b.id,name:(names()[b.id]||b.name),emoji:(em[b.id]||b.emoji),html:b.html,file:b.file,builtin:true,size:(b.html?b.html.length:0)}; })
       .concat(userTools.map(function(t){ return {id:t.id,name:(names()[t.id]||t.name),emoji:(em[t.id]||t.emoji),html:t.html,builtin:false,size:t.size}; })); }
 
   function openDB(){ return new Promise(function(res,rej){ if(dbp) return res(dbp);
@@ -208,7 +208,7 @@ const BUILTIN = [{"id": "b1", "name": "01 全球域名后缀", "emoji": "🌐", 
 
   function toast(t){ var el=$('toast'); el.textContent=t; el.classList.add('on'); clearTimeout(toast._t); toast._t=setTimeout(function(){el.classList.remove('on');},1900); }
   function esc(s){ return String(s).replace(/[&<>"]/g,function(m){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m];}); }
-  function sizeTxt(n){ n=n||0; return n<1024?n+' B':(n<1048576?(n/1024).toFixed(0)+' KB':(n/1048576).toFixed(1)+' MB'); }
+  function sizeTxt(n){ if(!n) return '按需加载'; return n<1024?n+' B':(n<1048576?(n/1024).toFixed(0)+' KB':(n/1048576).toFixed(1)+' MB'); }
   function harden(h){ return /charset/i.test(String(h).slice(0,2000))?h:('<meta charset="utf-8">'+h); }
 
   function render(){
@@ -387,20 +387,33 @@ const BUILTIN = [{"id": "b1", "name": "01 全球域名后缀", "emoji": "🌐", 
       .catch(function(){ toast('删除失败'); });
   });
 
+  var htmlCache={};
+  function getHtml(t){
+    if(t.html) return Promise.resolve(t.html);
+    if(htmlCache[t.id]) return Promise.resolve(htmlCache[t.id]);
+    if(!t.file) return Promise.resolve('');
+    return fetch(t.file+'?t='+Date.now()).then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.text(); })
+      .then(function(h){ if(h){ htmlCache[t.id]=h; } return h; });
+  }
+
   function openTool(id){
     var t=all().find(function(x){return x.id===id;}); if(!t) return;
+    // 先同步开窗，避免异步 fetch 被弹窗拦截
     var w=null;
     try{ w=window.open('','_blank'); }catch(e){ w=null; }
-    if(w){
-      w.document.open(); w.document.write(harden(t.html)); w.document.close();
-      try{ w.document.title=t.name; }catch(e){}
-      toast('已在新标签页打开：'+t.name);
-      return;
-    }
-    // 弹窗被拦：就地全屏打开
-    viewId=id; $('vname').textContent=t.name;
-    var fr=$('vf'); fr.removeAttribute('src'); fr.srcdoc=harden(t.html);
-    $('view').classList.add('on'); toast('弹窗被拦了，先在当前页全屏打开');
+    getHtml(t).then(function(html){
+      if(!html){ if(w){try{w.close();}catch(e){}} toast('工具文件加载失败：'+t.name); return; }
+      if(w){
+        w.document.open(); w.document.write(harden(html)); w.document.close();
+        try{ w.document.title=t.name; }catch(e){}
+        toast('已在新标签页打开：'+t.name);
+        return;
+      }
+      // 弹窗被拦：就地全屏打开
+      viewId=id; $('vname').textContent=t.name;
+      var fr=$('vf'); fr.removeAttribute('src'); fr.srcdoc=harden(html);
+      $('view').classList.add('on'); toast('弹窗被拦了，先在当前页全屏打开');
+    }).catch(function(e){ if(w){try{w.close();}catch(_){}} toast('工具文件加载失败：'+t.name); });
   }
   function closeView(){
     $('view').classList.remove('on'); $('vf').removeAttribute('srcdoc'); $('vf').src='about:blank'; viewId=null;
@@ -410,7 +423,7 @@ const BUILTIN = [{"id": "b1", "name": "01 全球域名后缀", "emoji": "🌐", 
     var t=all().find(function(x){return x.id===viewId;}); if(!t) return;
     var w=window.open('','_blank');
     if(!w){ toast('浏览器拦截了新窗口'); return; }
-    w.document.open(); w.document.write(harden(t.html)); w.document.close();
+    getHtml(t).then(function(html){ if(!html){ toast('工具文件加载失败'); return; } w.document.open(); w.document.write(harden(html)); w.document.close(); });
   });
 
   // 内置工具固定名字和图标：清掉历史上可能存过的改名/换图标记录
