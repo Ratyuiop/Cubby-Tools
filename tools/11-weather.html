@@ -1203,11 +1203,11 @@ a{color:inherit}
   }
 
   function reverseName(lat,lon,preferCounty){
-    return fetchJSON('https://api.bigdatacloud.net/data/reverse-geocode-client?latitude='+lat+'&longitude='+lon+'&localityLanguage=zh',9000)
+    return fetchJSON('https://api.bigdatacloud.net/data/reverse-geocode-client?latitude='+lat+'&longitude='+lon+'&localityLanguage=zh-Hans',9000)
       .then(function(j){
         var city = j.city || '', locality = j.locality || '', province = j.principalSubdivision || '';
         var isCounty = locality && /(县|区|旗)$/.test(locality);
-        var name = (preferCounty && isCounty) ? locality : (city || locality || province);
+        var name = (preferCounty && locality && locality!==city && locality!==province) ? locality : (city || locality || province);
         return {name:name, city:city || locality, province:province, county:isCounty ? locality : ''};
       }).catch(function(){ return null; });
   }
