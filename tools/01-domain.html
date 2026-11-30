@@ -214,7 +214,7 @@ body[data-mode="portrait"] .k{padding:13px 0;font-size:17px}
 footer{margin-top:36px;font-size:12px;color:var(--sub);border-top:1px solid var(--line);padding-top:14px}
 
 .chip{cursor:pointer}
-#mask{position:fixed;inset:0;background:rgba(12,16,24,.46);display:none;z-index:50;padding:24px 16px;overflow:auto;-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+#mask{position:fixed;inset:0;background:rgba(12,16,24,.46);display:none;z-index:9999;padding:24px 16px;overflow:auto;-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
 #mask.on{display:block}
 .modal{max-width:600px;margin:60px auto;background:#fff;border-radius:18px;padding:26px 26px 22px;box-shadow:0 24px 60px rgba(10,20,40,.22);position:relative;animation:pop .18s ease}
 @keyframes pop{from{transform:translateY(8px);opacity:.6}to{transform:none;opacity:1}}
@@ -644,7 +644,7 @@ document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{tab=t.dataset.t;rend
 document.getElementById('q').oninput=render;
 
 const pigrid=document.getElementById('pigrid');
-pigrid.innerHTML=COMMON.map(t=>'<span class="chip" onclick="hit(\''+t+'\')">.'+t+'</span>').join('');
+pigrid.innerHTML=COMMON.map(t=>'<span class="chip" data-k="'+t+'" onclick="hit(\''+t+'\')">.'+t+'</span>').join('');
 
 function hit(t){ openModal(t); }
 
@@ -687,7 +687,7 @@ function render(){
 function chipHTML(k){
   const d=DATA[k];
   const tag=(d.ctry)?'<span class="cty">'+d.ctry+'</span>':'';
-  return '<span class="chip" title="'+k+'" onclick="openModal(\''+k+'\')">.'+(d.u||k)+tag+'</span>';
+  return '<span class="chip" data-k="'+k+'" title="'+k+'" onclick="openModal(\''+k+'\')">.'+(d.u||k)+tag+'</span>';
 }
 
 function esc(s){return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
@@ -739,6 +739,16 @@ document.getElementById('total').textContent=KEYS.length;
 document.getElementById('c-g').textContent=KEYS.filter(k=>DATA[k].c==='g').length;
 document.getElementById('c-cc').textContent=KEYS.filter(k=>DATA[k].c==='cc').length;
 document.getElementById('c-idn').textContent=KEYS.filter(k=>DATA[k].c==='idn').length;
+
+/* 点击兜底：有些桌面内核不会执行内联 onclick，统一在捕获阶段处理 */
+document.addEventListener('click', function(e){
+  var chip = e.target && e.target.closest ? e.target.closest('.chip[data-k]') : null;
+  if (!chip) return;
+  e.preventDefault();
+  e.stopPropagation();
+  openModal(chip.getAttribute('data-k'));
+}, true);
+
 render();
 </script>
 
