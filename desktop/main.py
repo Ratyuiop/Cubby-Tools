@@ -26,7 +26,7 @@ import posixpath
 import threading
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 
-from PyQt5.QtCore import Qt, QUrl, QFile, QIODevice, QObject, QTimer, QStandardPaths, pyqtSlot, pyqtSignal
+from PyQt5.QtCore import Qt, QUrl, QFile, QIODevice, QObject, QTimer, QStandardPaths, QLockFile, pyqtSlot, pyqtSignal
 from PyQt5.QtGui import QIcon, QKeySequence
 from PyQt5.QtWidgets import (QApplication, QMainWindow, QShortcut, QStackedWidget, QWidget,
                              QVBoxLayout, QHBoxLayout, QFrame, QLabel, QPushButton, QSystemTrayIcon)
@@ -39,7 +39,7 @@ from PyQt5.QtWebChannel import QWebChannel
 # 发布到 GitHub Pages 后，把下面填成你的站点地址，例如：
 # UPDATE_BASE = "https://你的用户名.github.io/cubby-tools"
 # 留空 = 不联网更新，只用本地内置数据。
-UPDATE_BASE = "https://Ratyuiop.github.io/Cubby-Tools"
+UPDATE_BASE = "https://ratyuiop.github.io/Cubby-Tools"
 UPDATE_BASE_FALLBACK = "https://raw.githubusercontent.com/Ratyuiop/Cubby-Tools/main"
 
 APP_DIR = getattr(sys, "_MEIPASS", os.path.dirname(os.path.abspath(__file__)))
@@ -126,19 +126,40 @@ class LocalHandler(SimpleHTTPRequestHandler):
         pass
 
 
-def start_local_server():
-    srv = None
+def start_local_server(cfg=None):
+    """端口必须尽量固定：IndexedDB 按“域名:端口”隔离，换端口会让用户工具消失。
+    优先复用上次成功保存的端口，再试固定段，最后才交给系统随机分配。"""
+    preferred = 0
+    if isinstance(cfg, dict):
+        try:
+            preferred = int(cfg.get("port") or 0)
+        except Exception:
+            preferred = 0
+    candidates = []
+    if 1024 < preferred < 65536:
+        candidates.append(preferred)
     for p in (46321, 46322, 46323, 46324, 46325):
+        if p not in candidates:
+            candidates.append(p)
+
+    srv = None
+    chosen = 0
+    for p in candidates:
         try:
             srv = ThreadingHTTPServer(("127.0.0.1", p), LocalHandler)
+            chosen = p
             break
         except OSError:
             continue
     if srv is None:
         srv = ThreadingHTTPServer(("127.0.0.1", 0), LocalHandler)
+        chosen = srv.server_address[1]
+    if isinstance(cfg, dict) and chosen and cfg.get("port") != chosen:
+        cfg["port"] = chosen
+        save_cfg(cfg)
     srv.daemon_threads = True
     threading.Thread(target=srv.serve_forever, daemon=True).start()
-    return srv, srv.server_address[1]
+    return srv, chosen
 
 
 # ---------------------------------------------------------------- JS 桥
@@ -370,7 +391,12 @@ class Page(QWebEnginePage):
         pass
 
     def certificateError(self, err):
-        return True
+        # 只放行本机页面；公网证书错误必须拦下，不能无条件忽略。
+        try:
+            host = err.url().host().lower()
+        except Exception:
+            host = ""
+        return host in ("127.0.0.1", "localhost")
 
 
 # ---------------------------------------------------------------- 工具窗口
@@ -824,12 +850,8 @@ class CubbyApp(QObject):
     @property
     def station_url(self):
         """优先用自动更新下来的主站，没有就用包里自带的。"""
-        local = os.path.join(USER_DIR, "station.html")
-        try:
-            if os.path.exists(local) and os.path.getsize(local) > 500000:
-                return self.base + "/data/station.html"
-        except Exception:
-            pass
+        # 始终用安装包里自带的轻量主站：
+        # 工具页按需从 /tools/ 读取，远程整页主站放在 /data/ 下会导致相对路径全失效。
         return self.base + "/station.html"
 
     def reload_sites(self):
@@ -874,10 +896,18 @@ class CubbyApp(QObject):
 
         def fetch(path):
             sep = "&" if "?" in path else "?"
-            req = urllib.request.Request(base + "/" + path + sep + "t=%d" % int(time.time()),
-                                         headers={"User-Agent": "CubbyTools/1.0"})
-            with urllib.request.urlopen(req, timeout=8) as r:
-                return r.read()
+            last = None
+            for b in (base, UPDATE_BASE_FALLBACK):
+                if not b:
+                    continue
+                try:
+                    req = urllib.request.Request(b.rstrip("/") + "/" + path + sep + "t=%d" % int(time.time()),
+                                                 headers={"User-Agent": "CubbyTools/1.0"})
+                    with urllib.request.urlopen(req, timeout=8) as r:
+                        return r.read()
+                except Exception as e:
+                    last = e
+            raise last or RuntimeError("update fetch failed")
 
         try:
             meta = json.loads(fetch("version.json").decode("utf-8"))
@@ -993,7 +1023,21 @@ def main():
         app.setWindowIcon(QIcon(ICON_PNG))
 
     cfg = load_cfg()
-    srv, port = start_local_server()
+
+    # 单实例：两个进程会抢端口，第二个进程的 IndexedDB 就是另一个 origin，
+    # 用户会看到“我自己加的工具全没了”。这里直接拦住第二个实例。
+    lock = QLockFile(os.path.join(DATA_DIR, "app.lock"))
+    lock.setStaleLockTime(30000)
+    if not lock.tryLock(200):
+        try:
+            from PyQt5.QtWidgets import QMessageBox
+            QMessageBox.information(None, "Cubby Tools", "Cubby Tools 已经在运行了。\n请切到已打开的窗口，不要重复启动。")
+        except Exception:
+            pass
+        return
+    app._cubby_lock = lock
+
+    srv, port = start_local_server(cfg)
 
     profile = QWebEngineProfile("cubby", app)
     profile.setPersistentStoragePath(os.path.join(DATA_DIR, "storage"))
