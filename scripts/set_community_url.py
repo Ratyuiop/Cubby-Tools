@@ -9,6 +9,7 @@
 import os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+PARENT = os.path.dirname(ROOT)
 
 def main():
     if len(sys.argv) < 2:
@@ -16,7 +17,13 @@ def main():
     url = sys.argv[1].strip().rstrip("/")
     if not re.match(r"^https?://", url):
         raise SystemExit("地址要以 http:// 或 https:// 开头")
-    targets = [os.path.join(ROOT, "index.html"), os.path.join(ROOT, "desktop", "pages", "station.html")]
+    targets = [
+        os.path.join(ROOT, "index.html"),
+        os.path.join(ROOT, "desktop", "pages", "station.html"),
+        os.path.join(PARENT, "CubbyTools 主站.html"),
+        os.path.join(PARENT, "CubbyTools.html"),
+        os.path.join(PARENT, "CubbyTools 桌面版", "pages", "station.html"),
+    ]
     for p in targets:
         if not os.path.exists(p):
             continue
