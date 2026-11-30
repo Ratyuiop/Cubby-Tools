@@ -7,7 +7,7 @@ GITHUB_REPO = "Ratyuiop/Cubby-Tools"
 BRANCH = "main"
 ALLOW_ORIGIN = "*"
 AUTO_APPROVE = "1"
-MAX_BYTES = "307200"
+MAX_BYTES = "1048576"
 
 # Token 不要写在这里，用命令行设置：
 #   npx wrangler secret put GITHUB_TOKEN
