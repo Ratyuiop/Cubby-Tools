@@ -1,5 +1,13 @@
 {
-  "version": "2026-11-30T06:47:09.405Z",
+  "version": "2026-11-30T06:48:45.568Z",
   "note": "共享工具清单：把 HTML 放进 tools/community/，在这里登记 id / 名称 / 图标 / 文件 / sha1，网页和桌面版会自动加载。",
-  "tools": []
+  "tools": [
+    {
+      "id": "u-mx2wq2no-6zzi",
+      "name": "11 天气 · 中国气象局实况",
+      "emoji": "🌤️",
+      "file": "tools/community/u-mx2wq2no-6zzi.html",
+      "sha1": "1593d0e812c422d1b3a5949e05c5f779c6704b96"
+    }
+  ]
 }
