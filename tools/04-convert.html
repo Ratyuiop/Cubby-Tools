@@ -214,7 +214,7 @@ body[data-mode="portrait"] .k{padding:13px 0;font-size:17px}
 footer{margin-top:36px;font-size:12px;color:var(--sub);border-top:1px solid var(--line);padding-top:14px}
 
 .chip{cursor:pointer}
-#mask{position:fixed;inset:0;background:rgba(12,16,24,.46);display:none;z-index:50;padding:24px 16px;overflow:auto;-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+#mask{position:fixed;inset:0;background:rgba(12,16,24,.46);display:none;z-index:9999;padding:24px 16px;overflow:auto;-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
 #mask.on{display:block}
 .modal{max-width:600px;margin:60px auto;background:#fff;border-radius:18px;padding:26px 26px 22px;box-shadow:0 24px 60px rgba(10,20,40,.22);position:relative;animation:pop .18s ease}
 @keyframes pop{from{transform:translateY(8px);opacity:.6}to{transform:none;opacity:1}}
@@ -644,7 +644,7 @@ document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{tab=t.dataset.t;rend
 document.getElementById('q').oninput=render;
 
 const pigrid=document.getElementById('pigrid');
-pigrid.innerHTML=COMMON.map(t=>'<span class="chip" onclick="hit(\''+t+'\')">.'+t+'</span>').join('');
+pigrid.innerHTML=COMMON.map(t=>'<span class="chip" data-k="'+t+'" onclick="hit(\''+t+'\')">.'+t+'</span>').join('');
 
 function hit(t){ openModal(t); }
 
@@ -687,7 +687,7 @@ function render(){
 function chipHTML(k){
   const d=DATA[k];
   const tag=(d.ctry)?'<span class="cty">'+d.ctry+'</span>':'';
-  return '<span class="chip" title="'+k+'" onclick="openModal(\''+k+'\')">.'+(d.u||k)+tag+'</span>';
+  return '<span class="chip" data-k="'+k+'" title="'+k+'" onclick="openModal(\''+k+'\')">.'+(d.u||k)+tag+'</span>';
 }
 
 function esc(s){return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
@@ -739,6 +739,16 @@ document.getElementById('total').textContent=KEYS.length;
 document.getElementById('c-g').textContent=KEYS.filter(k=>DATA[k].c==='g').length;
 document.getElementById('c-cc').textContent=KEYS.filter(k=>DATA[k].c==='cc').length;
 document.getElementById('c-idn').textContent=KEYS.filter(k=>DATA[k].c==='idn').length;
+
+/* 点击兜底：有些桌面内核不会执行内联 onclick，统一在捕获阶段处理 */
+document.addEventListener('click', function(e){
+  var chip = e.target && e.target.closest ? e.target.closest('.chip[data-k]') : null;
+  if (!chip) return;
+  e.preventDefault();
+  e.stopPropagation();
+  openModal(chip.getAttribute('data-k'));
+}, true);
+
 render();
 </script>
 
@@ -929,20 +939,28 @@ render();
     </div>
 
     <div class="fvpanel" id="fp3">
-      <div class="vidno">
-        <div class="vn-ic">🎬</div>
-        <div class="vn-t">网页端暂时不支持视频转换</div>
-        <div class="vn-s">视频要真转格式、真压体积，得把整段画面拆成每秒几十帧、逐帧重算，再重新编码成新文件。浏览器只有播放用的解码器，没有编码器；几百兆的片子这么干会吃掉好几个 G 内存，越老的机器越容易直接卡死。</div>
-        <div class="vn-s">这件事留给 <b>Cubby Tools 电脑端</b> 来做——装在你本机，用本机的 CPU / 显卡编码，速度是按秒算的，不用看浏览器脸色。</div>
-        <div class="vn-cta"><button class="pcb-btn" id="vidPc">下载电脑端 ⬇</button><span id="vidPcMsg" class="vn-msg"></span></div>
+      <div class="idrop vdrop" id="vidDrop"><b>选视频文件</b>MP4 / MOV / MKV / AVI / WebM —— 桌面版用本机 FFmpeg 真转码，网页版用浏览器编码成 WebM</div>
+      <input type="file" id="vidFile" accept="video/*,.mp4,.mov,.mkv,.avi,.webm,.m4v" hidden>
+      <div class="iopts">
+        <div class="iopt"><span>输出</span>
+          <button type="button" class="ichip" data-vf="mp4">MP4</button>
+          <button type="button" class="ichip" data-vf="webm">WebM</button>
+          <button type="button" class="ichip" data-vf="gif">GIF</button>
+          <button type="button" class="ichip" data-vf="mp3">MP3</button>
+        </div>
+        <div class="iopt"><span>画质</span>
+          <button type="button" class="ichip" data-vq="28">小体积</button>
+          <button type="button" class="ichip" data-vq="23">标准</button>
+          <button type="button" class="ichip" data-vq="18">高清</button>
+        </div>
       </div>
-      <div class="idrop vdrop" id="vidDrop"><b>选视频文件</b>MP4 / MOV / MKV / AVI —— 选了也转不了，只会告诉你为什么</div>
-      <input type="file" id="vidFile" accept="video/*" hidden>
       <div class="iact">
-        <button class="ibtn ghost" id="vidRun">开始转换</button>
-        <span class="itip">点了只会提示：网页端暂不支持视频转换</span>
+        <button class="ibtn" id="vidRun" disabled>开始转换</button>
+        <button class="ibtn ghost" id="vidClear">清空</button>
+        <span class="itip" id="vidInfo">还没选视频</span>
       </div>
-      <div class="visnote" id="vidNote" hidden></div>
+      <div id="vidRes"></div>
+      <div class="fvstat" id="vidTip">视频只在本机处理，不会上传。桌面版支持 MP4 / WebM / GIF / MP3；网页版受浏览器限制，只能输出 WebM（Chrome 新版也可能支持 MP4）。</div>
     </div>
     <div class="fvpanel" id="fp4">
       <div class="idrop" id="dcDrop"><b>把 Word 文件拖进来（.docx）</b>也可以选 .txt / .md；.doc 老格式请先在 Word 里“另存为 .docx”</div>
@@ -2700,6 +2718,156 @@ renderSites();
 
 <script>
 if(!location.hash||location.hash==='#home'){ location.hash='#conv'; }
+
+/* ===== 视频转换（覆盖旧版“网页端不支持”占位） ===== */
+(function(){
+  var drop=document.getElementById('vidDrop'), input=document.getElementById('vidFile');
+  if(!drop || !input) return;
+  var run=document.getElementById('vidRun'), clearBtn=document.getElementById('vidClear');
+  var info=document.getElementById('vidInfo'), res=document.getElementById('vidRes');
+  var selected=null, fmt='', q='23', busy=false, lastUrl='';
+
+  function hasBridge(){
+    try { return !!(window.cubby && typeof window.cubby.convertVideo === 'function'); } catch(e){ return false; }
+  }
+  // 桌面版默认 MP4，网页版默认 WebM
+  fmt = hasBridge() ? 'mp4' : 'webm';
+  function paintChips(){
+    [].forEach.call(document.querySelectorAll('#fp3 [data-vf]'), function(b){ b.classList.toggle('on', b.getAttribute('data-vf')===fmt); });
+    [].forEach.call(document.querySelectorAll('#fp3 [data-vq]'), function(b){ b.classList.toggle('on', b.getAttribute('data-vq')===q); });
+  }
+  paintChips();
+  [].forEach.call(document.querySelectorAll('#fp3 [data-vf]'), function(b){
+    b.onclick=function(){ if(busy) return; fmt=b.getAttribute('data-vf'); paintChips(); };
+  });
+  [].forEach.call(document.querySelectorAll('#fp3 [data-vq]'), function(b){
+    b.onclick=function(){ if(busy) return; q=b.getAttribute('data-vq'); paintChips(); };
+  });
+  drop.onclick=function(){ if(!busy) input.click(); };
+  input.onchange=function(){
+    selected=input.files && input.files[0] ? input.files[0] : null;
+    if(!selected){ run.disabled=true; info.textContent='还没选视频'; return; }
+    run.disabled=false;
+    info.textContent=selected.name+' · '+(selected.size/1048576).toFixed(1)+' MB';
+    res.innerHTML='';
+  };
+  if(clearBtn) clearBtn.onclick=function(){
+    if(busy) return;
+    selected=null; input.value=''; run.disabled=true; info.textContent='还没选视频'; res.innerHTML='';
+    if(lastUrl){ try{ URL.revokeObjectURL(lastUrl); }catch(e){} lastUrl=''; }
+  };
+
+  function human(n){ return n>1048576 ? (n/1048576).toFixed(1)+' MB' : Math.max(1,Math.round(n/1024))+' KB'; }
+  function b64ToBlob(b64, mime){
+    var bin=atob(b64), arr=new Uint8Array(bin.length);
+    for(var i=0;i<bin.length;i++) arr[i]=bin.charCodeAt(i);
+    return new Blob([arr], {type:mime||'application/octet-stream'});
+  }
+  function showResult(blob, name){
+    if(lastUrl){ try{ URL.revokeObjectURL(lastUrl); }catch(e){} }
+    lastUrl=URL.createObjectURL(blob);
+    res.innerHTML='<div class="acard"><div class="nm">转换完成 · '+name.replace(/[<>&"]/g,'')+' · '+human(blob.size)+'</div>'+
+      '<a class="dl" href="'+lastUrl+'" download="'+name.replace(/["<>]/g,'')+'">下载转换结果 ↗</a></div>';
+    info.textContent='转换完成，点上面的链接下载';
+  }
+  function setBusy(b){ busy=b; run.disabled=b||!selected; if(clearBtn) clearBtn.disabled=b; }
+  var EXT={mp4:'mp4',webm:'webm',gif:'gif',mp3:'mp3'};
+
+  function desktopConvert(file){
+    return new Promise(function(resolve,reject){
+      var fr=new FileReader();
+      fr.onload=function(){
+        var b64=String(fr.result||'').split(',')[1]||'';
+        try{
+          window.cubby.convertVideo(file.name, b64, fmt, q, function(raw){
+            try{
+              var r=typeof raw==='string'?JSON.parse(raw):raw;
+              if(!r || !r.ok || !r.b64) throw new Error((r&&r.error)||'转换失败');
+              resolve(b64ToBlob(r.b64, r.mime));
+            }catch(err){ reject(err); }
+          });
+        }catch(err){ reject(err); }
+      };
+      fr.onerror=function(){ reject(new Error('读取文件失败')); };
+      fr.readAsDataURL(file);
+    });
+  }
+
+  function webConvert(file){
+    return new Promise(function(resolve,reject){
+      if(fmt==='gif'||fmt==='mp3'){ reject(new Error('网页版只能输出 WebM；GIF / MP3 请用电脑版')); return; }
+      var url=URL.createObjectURL(file);
+      var video=document.createElement('video');
+      video.src=url; video.muted=true; video.playsInline=true; video.preload='auto';
+      video.style.cssText='position:fixed;left:-9999px;top:0;width:2px;height:2px;opacity:0;pointer-events:none';
+      document.body.appendChild(video);
+      video.onerror=function(){ URL.revokeObjectURL(url); reject(new Error('这个视频浏览器解不开，请换 MP4/H.264 或到电脑版转')); };
+      video.onloadedmetadata=function(){
+        var w=video.videoWidth, h=video.videoHeight;
+        if(!w||!h){ URL.revokeObjectURL(url); reject(new Error('读不到画面尺寸')); return; }
+        var scale=Math.min(1, 1280/Math.max(w,h));
+        var cv=document.createElement('canvas'); cv.width=Math.round(w*scale); cv.height=Math.round(h*scale);
+        var ctx=cv.getContext('2d');
+        var mime='video/webm;codecs=vp8';
+        if(fmt==='mp4'){
+          if(MediaRecorder.isTypeSupported('video/mp4;codecs=avc1')) mime='video/mp4;codecs=avc1';
+          else if(MediaRecorder.isTypeSupported('video/mp4')) mime='video/mp4';
+          else { URL.revokeObjectURL(url); reject(new Error('这个浏览器不支持 MP4 编码，请把输出改成 WebM，或用电脑版')); return; }
+        }
+        var stream=cv.captureStream(30);
+        var rec;
+        try { rec=new MediaRecorder(stream, {mimeType:mime, videoBitsPerSecond:4000000}); }
+        catch(e){ URL.revokeObjectURL(url); reject(new Error('浏览器不支持 MediaRecorder')); return; }
+        var chunks=[];
+        rec.ondataavailable=function(e){ if(e.data && e.data.size) chunks.push(e.data); };
+        rec.onstop=function(){
+          URL.revokeObjectURL(url);
+          if(video.parentNode) video.parentNode.removeChild(video);
+          if(!chunks.length){ reject(new Error('没有录到画面')); return; }
+          resolve(new Blob(chunks,{type:mime.split(';')[0]}));
+        };
+        var raf=0;
+        function draw(){
+          if(video.paused || video.ended) return;
+          ctx.drawImage(video,0,0,cv.width,cv.height);
+          var p=video.duration?Math.min(100,Math.round(video.currentTime/video.duration*100)):0;
+          info.textContent='正在转换 · '+p+'%';
+          raf=requestAnimationFrame(draw);
+        }
+        video.onended=function(){
+          cancelAnimationFrame(raf);
+          if(rec.state!=='inactive') rec.stop();
+        };
+        rec.start(1000);
+        var pr=video.play();
+        if(pr && pr.catch) pr.catch(function(){ cancelAnimationFrame(raf); try{rec.stop();}catch(e){} URL.revokeObjectURL(url); reject(new Error('浏览器拒绝播放这个视频')); });
+        draw();
+      };
+      video.load();
+    });
+  }
+
+  run.onclick=async function(){
+    if(busy || !selected) return;
+    res.innerHTML='';
+    setBusy(true);
+    info.textContent='正在准备…';
+    var base=selected.name.replace(/\.[^.]+$/,'') || 'video';
+    var outName=base+'.'+EXT[fmt];
+    try{
+      var blob;
+      if(hasBridge()) blob=await desktopConvert(selected);
+      else blob=await webConvert(selected);
+      showResult(blob, outName);
+    }catch(e){
+      info.textContent='转换失败';
+      res.innerHTML='<div class="visnote">转换失败：'+(e&&e.message?e.message.replace(/[<>&]/g,' '):'未知错误')+'</div>';
+    }finally{
+      setBusy(false);
+    }
+  };
+})();
+
 </script>
 </body>
 </html>
