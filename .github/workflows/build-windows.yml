@@ -34,7 +34,7 @@ jobs:
       - name: 打包
         working-directory: desktop
         run: |
-          pyinstaller --noconfirm --windowed --name CubbyTools --icon assets\icon.ico --add-data "pages;pages" main.py
+          pyinstaller --noconfirm --windowed --name CubbyTools --icon assets\icon.ico --collect-all imageio_ffmpeg --add-data "pages;pages" main.py
 
       - name: 压成 zip（免安装版）
         run: |
