@@ -392,6 +392,8 @@ a{color:inherit}
     data:null, met:null, china:null, metLoading:false, chinaLoading:false,
     placeKey:'cubby_weather_place', cacheKey:'cubby_weather_cache_v3'
   };
+  // 气象局接口只认指定 UA，浏览器直连会 406/403；走自己的 Cloudflare 网关
+  var WPROXY = 'https://cubby-community.pages.dev';
 
   var WMO = {
     0:['晴','☀️'], 1:['多云','🌤️'], 2:['多云','⛅'], 3:['阴','☁️'],
@@ -599,7 +601,11 @@ a{color:inherit}
   }
 
   function cmaGet(url){
-    return fetchJSON(url, 9000).catch(function(){ return jsonp(url, 9000); });
+    var proxied = url;
+    if(url.indexOf('https://weather.cma.cn/api/') === 0){
+      proxied = WPROXY + '/cma?path=' + encodeURIComponent(url.slice('https://weather.cma.cn/api/'.length));
+    }
+    return fetchJSON(proxied, 9000).catch(function(){ return fetchJSON(url, 9000); }).catch(function(){ return jsonp(url, 9000); });
   }
 
   function chinaQueryName(){
@@ -1479,11 +1485,15 @@ a{color:inherit}
     return null;
   }
   function areaUrl(code){
+    return WPROXY + '/area?code=' + code;
+  }
+  function areaDirectUrl(code){
     return 'https://geo.datav.aliyun.com/areas_v3/bound/' + code + '_full.json';
   }
   function fetchArea(code){
     if(areaCache[code]) return Promise.resolve(areaCache[code]);
-    return fetchJSON(areaUrl(code), 12000).then(function(j){
+    var proxied = fetchJSON(areaUrl(code), 12000).catch(function(){ return fetchJSON(areaDirectUrl(code), 15000); });
+    return proxied.then(function(j){
       areaCache[code] = j;
       return j;
     });
