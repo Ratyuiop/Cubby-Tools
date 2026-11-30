@@ -1656,6 +1656,7 @@ a{color:inherit}
     if(saved && saved.lat!=null && saved.lon!=null){
       state.lat=saved.lat; state.lon=saved.lon; state.name=saved.name||'上次位置';
       state.userPicked=!!saved.picked;
+      if(!state.userPicked) state.source='ip';
       $('cityName').textContent = state.name;
       if(state.name === '当前位置'){
         reverseName(state.lat,state.lon,true).then(function(r){
