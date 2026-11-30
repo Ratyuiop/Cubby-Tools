@@ -90,6 +90,7 @@ input[type=range]{width:100%;accent-color:var(--acc);height:18px}
           <div class="val"><span>HSL</span><code id="vHsl">hsl(221, 92%, 57%)</code><button data-copy="vHsl">复制</button></div>
           <div class="val"><span>HSV</span><code id="vHsv">hsv(221, 83%, 96%)</code><button data-copy="vHsv">复制</button></div>
         </div>
+        <button class="btn" id="downloadColor" style="margin-top:12px;width:100%;font-weight:600">下载调好的颜色（PNG 色卡）</button>
         <div class="msg" id="msg"></div>
       </section>
 
@@ -252,6 +253,47 @@ input[type=range]{width:100%;accent-color:var(--acc);height:18px}
   $('random').addEventListener('click', function(){
     setColor({r:Math.floor(Math.random()*256),g:Math.floor(Math.random()*256),b:Math.floor(Math.random()*256)});
   });
+
+  // 把当前调好的颜色和整套配色导出成一张 PNG 色卡
+  function downloadColorCard(){
+    var W=1200, H=1200;
+    var cv=document.createElement('canvas'); cv.width=W; cv.height=H;
+    var ctx=cv.getContext('2d');
+    var H0=hex();
+    ctx.fillStyle=H0; ctx.fillRect(0,0,W,840);
+    ctx.fillStyle='rgba(255,255,255,.94)';
+    ctx.font='700 78px "Microsoft YaHei",system-ui,sans-serif';
+    ctx.fillText(H0.toUpperCase(),64,708);
+    ctx.font='500 30px "Microsoft YaHei",system-ui,sans-serif';
+    ctx.fillStyle='rgba(255,255,255,.78)';
+    ctx.fillText('Cubby Tools · 颜色实验室',64,760);
+    ctx.fillStyle='#fff'; ctx.fillRect(0,840,W,H-840);
+    var chips=[].slice.call(document.querySelectorAll('#scheme .chip'));
+    var cols=chips.map(function(c){ return c.style.background || '#fff'; });
+    if(!cols.length) cols=[H0];
+    var n=cols.length, pad=48, gap=12, w=(W-pad*2-gap*(n-1))/n;
+    cols.forEach(function(col,i){
+      var x=pad+i*(w+gap);
+      ctx.fillStyle=col; ctx.fillRect(x,884,w,148);
+      ctx.fillStyle='#5b6270'; ctx.font='500 22px "Microsoft YaHei",system-ui,sans-serif';
+      var t=chips[i]?chips[i].textContent.trim():'';
+      ctx.fillText(t,x,1072);
+    });
+    ctx.fillStyle='#14181f'; ctx.font='600 32px "Microsoft YaHei",system-ui,sans-serif';
+    ctx.fillText('RGB '+rgbStr(),64,1145);
+    ctx.fillStyle='#6b7280'; ctx.font='400 22px "Microsoft YaHei",system-ui,sans-serif';
+    ctx.fillText('HSL '+$('vHsl').textContent,64,1186);
+    cv.toBlob(function(blob){
+      if(!blob){ toast('浏览器不支持导出图片'); return; }
+      var url=URL.createObjectURL(blob);
+      var a=document.createElement('a');
+      a.href=url; a.download='Cubby-Color-'+H0.replace('#','')+'.png';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+      toast('色卡已导出');
+    }, 'image/png');
+  }
+  $('downloadColor').addEventListener('click', downloadColorCard);
 
   // 配置方案
   var currentScheme='analog';
