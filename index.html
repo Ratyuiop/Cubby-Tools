@@ -192,10 +192,14 @@ const BUILTIN = [{"id": "b1", "name": "01 全球域名后缀", "emoji": "🌐", 
   function names(){ try{ return JSON.parse(localStorage.getItem(NSK)||'{}'); }catch(e){ return {}; } }
   function saveNames(o){ try{ localStorage.setItem(NSK, JSON.stringify(o)); }catch(e){} }
 
+  function hiddenIds(){ try{ return JSON.parse(localStorage.getItem('cubby-station-hidden')||'[]')||[]; }catch(e){ return []; } }
+  function hideId(id){ var h=hiddenIds(); if(h.indexOf(id)<0){ h.push(id); try{ localStorage.setItem('cubby-station-hidden',JSON.stringify(h)); }catch(e){} } }
+
   function emojis(){ try{ return JSON.parse(localStorage.getItem('cubby-station-emoji')||'{}'); }catch(e){ return {}; } }
   function all(){ var em=emojis();
     return BUILTIN.map(function(b){ return {id:b.id,name:(names()[b.id]||b.name),emoji:(em[b.id]||b.emoji),html:b.html,file:b.file,builtin:true,size:(b.html?b.html.length:0)}; })
-      .concat(userTools.map(function(t){ return {id:t.id,name:(names()[t.id]||t.name),emoji:(em[t.id]||t.emoji),html:t.html,builtin:false,size:t.size}; })); }
+      .concat(userTools.map(function(t){ return {id:t.id,name:(names()[t.id]||t.name),emoji:(em[t.id]||t.emoji),html:t.html,builtin:false,size:t.size}; }))
+      .filter(function(t){ return hiddenIds().indexOf(t.id)<0; }); }
 
   function openDB(){ return new Promise(function(res,rej){ if(dbp) return res(dbp);
     var rq=indexedDB.open(DB,1); rq.onupgradeneeded=function(){ rq.result.createObjectStore(ST,{keyPath:'id'}); };
@@ -466,7 +470,8 @@ const BUILTIN = [{"id": "b1", "name": "01 全球域名后缀", "emoji": "🌐", 
   $('askNo').addEventListener('click',function(){ $('ask').classList.remove('on'); askId=null; });
   $('askYes').addEventListener('click',function(){
     var id=askId; $('ask').classList.remove('on'); askId=null; if(!id) return;
-    delUser(id).then(function(){ userTools=userTools.filter(function(x){return x.id!==id;}); if(viewId===id) closeView(); render(); toast('已删除'); })
+    hideId(id);
+    delUser(id).then(function(){ userTools=userTools.filter(function(x){return x.id!==id;}); if(viewId===id) closeView(); render(); toast('已删除，刷新也不会回来'); })
       .catch(function(){ toast('删除失败'); });
   });
 
@@ -586,6 +591,8 @@ const BUILTIN = [{"id": "b1", "name": "01 全球域名后缀", "emoji": "🌐", 
       var n=0, jobs=[];
       list.forEach(function(r){
         if(!r||!r.id||!r.html) return;
+        var tid='c_'+r.id;
+        if(hiddenIds().indexOf(tid)>=0) return;
         var ex=userTools.find(function(x){return x.id===r.id;});
         var t={id:r.id,name:r.name||'共享工具',emoji:r.emoji||'🧩',size:r.html.length,html:r.html,created:(ex&&ex.created)||Date.now(),source:'community'};
         if(ex && ex.html===t.html && ex.name===t.name && ex.emoji===t.emoji) return;
