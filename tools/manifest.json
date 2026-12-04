@@ -1,5 +1,13 @@
 {
-  "version": "2026.11.29-1",
+  "version": "2026-12-04T06:33:53.852Z",
   "note": "共享工具清单：把 HTML 放进 tools/community/，在这里登记 id / 名称 / 图标 / 文件 / sha1，网页和桌面版会自动加载。",
-  "tools": []
+  "tools": [
+    {
+      "id": "u-mx8lydho-dmq9",
+      "name": "自动上传测试-可删除",
+      "emoji": "🧩",
+      "file": "tools/community/u-mx8lydho-dmq9.html",
+      "sha1": "2dad6ecfd392ad818bc64f85fca0898da5e7ebaa"
+    }
+  ]
 }
