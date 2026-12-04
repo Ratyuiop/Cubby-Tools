@@ -165,6 +165,15 @@ iframe.vf{flex:1;width:100%;border:0;background:#fff}
   <div class="arow"><button class="btn ghost" id="askNo">取消</button><button class="btn" id="askYes" style="background:#cf4430;color:#fff">删除</button></div>
 </div></div>
 
+<div class="ask" id="shareAsk"><div class="abox">
+  <h3 id="shT">加入成功</h3>
+  <p id="shP"></p>
+  <div class="arow" id="shRow">
+    <button class="btn ghost" id="shNo">仅自己用</button>
+    <button class="btn" id="shYes">开放到社区</button>
+  </div>
+</div></div>
+
 <div class="toast" id="toast"></div>
 
 <script>
@@ -210,6 +219,80 @@ const BUILTIN = [{"id": "b1", "name": "01 全球域名后缀", "emoji": "🌐", 
   function esc(s){ return String(s).replace(/[&<>"]/g,function(m){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m];}); }
   function sizeTxt(n){ n=n||0; return n<1024?n+' B':(n<1048576?(n/1024).toFixed(0)+' KB':(n/1048576).toFixed(1)+' MB'); }
   function harden(h){ return /charset/i.test(String(h).slice(0,2000))?h:('<meta charset="utf-8">'+h); }
+
+  // ---- 投放时的“是否公开 + 安全审核” ----
+  var shPending=[], shYesFn=null, shNoFn=null;
+
+  function auditHtml(html){
+    var src=String(html||''), B=[], W=[];
+    function b(x){ if(B.indexOf(x)<0) B.push(x); }
+    function w(x){ if(W.indexOf(x)<0) W.push(x); }
+    var m, scriptRe=/<script\b[^>]*\bsrc\s*=\s*["']([^"']+)["'][^>]*>/gi;
+    while((m=scriptRe.exec(src))){
+      var u=String(m[1]||'').trim();
+      if(/^(https?:)?\/\//i.test(u) || /^data:/i.test(u)) b('引用了外部或内嵌脚本：'+u.slice(0,80));
+    }
+    if(/\bnew\s+Worker\s*\(\s*["']https?:/i.test(src)) b('引用了外部 Worker 脚本');
+    if(/\bimport\s*\(\s*["']https?:/i.test(src)) b('动态导入了外部模块');
+    if(/javascript\s*:/i.test(src)) b('包含 javascript: 链接');
+    if(/\beval\s*\(/.test(src) || /\bnew\s+Function\s*\(/.test(src)) b('包含动态执行代码 eval / new Function');
+    if(/(coinhive|cryptonight|cryptoloot|webminer|minero)/i.test(src)) b('包含挖矿脚本特征');
+    if(/href\s*=\s*["'][^"']+\.(?:exe|msi|bat|cmd|scr|ps1|vbs|jar|apk)["']/i.test(src)) b('包含可执行文件下载链接');
+    if(/type\s*=\s*["']password["']/i.test(src) && /<form[^>]+action\s*=\s*["']https?:/i.test(src)) b('包含向外部提交密码的表单');
+    if(/\batob\s*\(/.test(src) && /(eval|new\s+Function|document\.write)/.test(src)) b('包含编码后再执行代码的可疑组合');
+    if(/document\.cookie/.test(src)) w('读取了 Cookie');
+    if(/\b(fetch|XMLHttpRequest|WebSocket|sendBeacon)\b/.test(src)) w('会发起网络请求');
+    if(/document\.cookie/.test(src) && /\b(fetch|XMLHttpRequest|sendBeacon)\b/.test(src)) b('同时读取 Cookie 并向外发送，疑似窃取登录信息');
+    if(/<iframe[^>]+src\s*=\s*["']https?:/i.test(src)) w('内嵌了外部网页');
+    if(/geolocation|getUserMedia|mediaDevices|clipboard\.(?:read|write)/i.test(src)) w('会请求定位、摄像头、麦克风或剪贴板权限');
+    if(/location\.(?:href|assign|replace)\s*[=(]\s*["']https?:/i.test(src) || /window\.open\s*\(\s*["']https?:/i.test(src)) w('会自动跳转或打开外部网址');
+    if(/[A-Za-z0-9+\/]{6000,}={0,2}/.test(src)) w('包含大段编码内容，可能被用于隐藏代码');
+    if(/<form[^>]+action\s*=\s*["']https?:/i.test(src) && !/type\s*=\s*["']password["']/i.test(src)) w('表单会向外部地址提交数据');
+    return {blockers:B, warnings:W};
+  }
+
+  function closeShare(){ $('shareAsk').classList.remove('on'); shPending=[]; shYesFn=null; shNoFn=null; }
+  function showShare(title,text,yesLabel,noLabel,yesFn,noFn){
+    $('shT').textContent=title;
+    $('shP').innerHTML=String(text||'').split('\n').map(esc).join('<br>');
+    $('shYes').textContent=yesLabel;
+    $('shNo').textContent=noLabel;
+    shYesFn=yesFn; shNoFn=noFn;
+    $('shareAsk').classList.add('on');
+  }
+  $('shYes').addEventListener('click',function(){ var f=shYesFn; if(f) f(); });
+  $('shNo').addEventListener('click',function(){ var f=shNoFn; if(f) f(); else closeShare(); });
+
+  function openShare(list){
+    shPending=list;
+    showShare('加入成功','已在本机保存 '+list.length+' 个工具。\n要开放到社区吗？公开前会自动做安全审核。','开放到社区（先审核）','仅自己用',
+      function(){ auditAndShare(shPending); },
+      function(){ closeShare(); toast('已保存到本机，未公开'); });
+  }
+
+  function auditAndShare(list){
+    var B=[], W=[];
+    list.forEach(function(t){ var r=auditHtml(t.html); r.blockers.forEach(function(x){ if(B.indexOf(x)<0) B.push(x); }); r.warnings.forEach(function(x){ if(W.indexOf(x)<0) W.push(x); }); });
+    if(B.length){
+      showShare('安全审核未通过','发现高风险内容，不能公开：\n'+B.slice(0,5).join('\n'),'知道了','仅自己用',
+        function(){ closeShare(); toast('已保留在本机，未上传社区'); },
+        function(){ closeShare(); toast('已保留在本机，未上传社区'); });
+      return;
+    }
+    if(W.length){
+      showShare('发现风险项','公开前请确认：\n'+W.slice(0,5).join('\n')+'\n\n仍要公开吗？','仍然公开','取消公开',
+        function(){ doShare(list); },
+        function(){ closeShare(); toast('已取消公开，仅保留本机'); });
+      return;
+    }
+    doShare(list);
+  }
+
+  function doShare(list){
+    closeShare();
+    toast('安全审核通过，正在上传社区…');
+    shareTools(list);
+  }
 
   function render(){
     var term=(q.value||'').trim().toLowerCase();
@@ -258,9 +341,9 @@ const BUILTIN = [{"id": "b1", "name": "01 全球域名后缀", "emoji": "🌐", 
     })).then(function(rs){
       var ok=rs.filter(function(r){return r.status==='fulfilled';}).map(function(r){return r.value;});
       if(!ok.length){ toast('文件读不出来，换个试试'); return; }
-      if(mode==='ls' && !dbp){ userTools=userTools.concat(ok); lsWrite(); render(); toast('已加入 '+ok.length+' 个工具'); shareTools(ok); return; }
+      if(mode==='ls' && !dbp){ userTools=userTools.concat(ok); lsWrite(); render(); toast('已加入 '+ok.length+' 个工具'); openShare(ok); return; }
       Promise.all(ok.map(putUser)).then(function(){
-        userTools=userTools.concat(ok); render(); toast('已加入 '+ok.length+' 个工具'); shareTools(ok);
+        userTools=userTools.concat(ok); render(); toast('已加入 '+ok.length+' 个工具'); openShare(ok);
       }).catch(function(e){ toast('存储失败：'+(e&&e.message||'空间不足')); });
     });
   }
