@@ -1,0 +1,1152 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DESKTOP</title>
+<style>
+*{box-sizing:border-box;user-select:none;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;background:#000}
+body{font-family:"Segoe UI Variable","Segoe UI","Microsoft YaHei",system-ui,sans-serif;color:#fff;cursor:default}
+#desktop{position:fixed;inset:0;overflow:hidden}
+
+/* 壁纸 */
+#wallpaper{position:absolute;inset:0;background:#000;display:flex;align-items:center;justify-content:center;transition:filter .25s linear;will-change:filter}
+#wallpaper::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 22% 28%,#050505 0%,transparent 55%),radial-gradient(circle at 78% 72%,#040406 0%,transparent 55%),radial-gradient(circle at 50% 110%,#060606 0%,transparent 60%)}
+.secret{position:relative;color:#141414;text-align:center;font-size:clamp(18px,3.8vw,46px);font-weight:800;letter-spacing:.28em;line-height:1.7;pointer-events:none}
+.secret .big{font-size:1.6em;letter-spacing:.4em;margin-top:.15em}
+.secret .tiny{font-size:.28em;letter-spacing:.5em;opacity:1;margin-top:1.2em}
+
+/* 图标 */
+#icons{position:absolute;top:14px;left:14px;display:flex;flex-direction:column;gap:2px;z-index:5}
+.dicon{width:92px;padding:8px 4px 6px;border-radius:6px;text-align:center;cursor:pointer;border:1px solid transparent;transition:background .12s;position:relative}
+.dicon:hover{background:rgba(255,255,255,.11);border-color:rgba(255,255,255,.14)}
+.dicon:active{background:rgba(255,255,255,.2)}
+.dicon .g{font-size:32px;line-height:1.15;filter:drop-shadow(0 2px 4px #000)}
+.dicon .l{font-size:11.5px;margin-top:3px;line-height:1.25;text-shadow:0 1px 3px #000,0 0 8px #000;word-break:break-all}
+.dicon .dot{position:absolute;top:6px;right:16px;width:8px;height:8px;border-radius:50%;background:#ff3b30;display:none;box-shadow:0 0 6px #ff3b30}
+.dicon.hasdot .dot{display:block}
+
+/* 窗口 */
+#windows{position:absolute;inset:0;pointer-events:none}
+.win{position:absolute;pointer-events:auto;display:flex;flex-direction:column;background:rgba(30,30,34,.94);border:1px solid rgba(255,255,255,.13);border-radius:9px;overflow:hidden;box-shadow:0 24px 70px rgba(0,0,0,.85),0 0 0 1px rgba(0,0,0,.5);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);animation:winIn .16s ease-out}
+@keyframes winIn{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}
+.titlebar{height:36px;flex:0 0 36px;display:flex;align-items:center;gap:8px;padding-left:12px;background:rgba(255,255,255,.045);font-size:12.5px;cursor:default}
+.titlebar .t-title{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;opacity:.92}
+.titlebar .t-icon{font-size:13px;opacity:.7}
+.t-btns{display:flex;height:100%;align-self:stretch}
+.t-btns button{width:44px;height:100%;border:0;background:transparent;color:#ddd;font-size:11px;cursor:pointer;transition:background .12s;font-family:inherit}
+.t-btns button:hover{background:rgba(255,255,255,.13);color:#fff}
+.t-btns .btn-close:hover{background:#c42b1c;color:#fff}
+.win .body{flex:1;overflow:auto;padding:0;font-size:13.5px;line-height:1.7}
+.win.maxed{border-radius:0}
+
+/* 记事本 */
+.np{margin:0;padding:16px 18px;height:100%;background:#1b1b1f;color:#d8d8d8;font-family:Consolas,"Cascadia Mono",monospace;font-size:13.5px;line-height:1.95;white-space:pre-wrap;word-break:break-word}
+
+/* 播放器 */
+.player{padding:18px 20px;display:flex;flex-direction:column;gap:14px;height:100%}
+.wave{flex:1;min-height:80px;display:flex;align-items:center;justify-content:center;gap:3px;background:rgba(0,0,0,.35);border-radius:8px;padding:0 14px;border:1px solid rgba(255,255,255,.06)}
+.wave i{display:block;width:3px;height:10%;background:#7b6cff;border-radius:2px;transition:height .09s linear;opacity:.85}
+.prow{display:flex;align-items:center;gap:14px}
+.playbtn{width:52px;height:52px;border-radius:50%;border:0;cursor:pointer;background:linear-gradient(145deg,#8b7bff,#5a45e0);color:#fff;font-size:17px;box-shadow:0 6px 18px rgba(90,69,224,.45);font-family:inherit}
+.playbtn:active{transform:scale(.94)}
+.ptime{font-family:Consolas,monospace;font-size:13px;opacity:.65}
+.phint{font-size:12px;line-height:1.7;opacity:.55;border-top:1px solid rgba(255,255,255,.08);padding-top:10px}
+
+/* 回收站 */
+.trash-list{padding:10px}
+.trash-item{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:6px;cursor:pointer;font-size:13px}
+.trash-item:hover{background:rgba(255,255,255,.09)}
+.trash-item .ti-icon{font-size:18px}
+.trash-item .ti-name{flex:1}
+.trash-item .ti-size{opacity:.45;font-size:11.5px}
+.trash-hint{padding:6px 22px 16px;font-size:11.5px;opacity:.35}
+
+/* 门锁 */
+.lock{padding:22px 24px;display:flex;flex-direction:column;align-items:center;gap:14px;height:100%}
+.lock-ico{font-size:44px;filter:drop-shadow(0 0 18px rgba(160,40,40,.6))}
+.lock-t{font-size:13px;opacity:.65;letter-spacing:.15em}
+.pin{width:100%;text-align:center;font-size:26px;letter-spacing:.55em;padding:12px 8px 12px 20px;border-radius:8px;border:1px solid rgba(255,255,255,.16);background:rgba(0,0,0,.5);color:#fff;font-family:Consolas,monospace;outline:none;transition:border .2s,box-shadow .2s}
+.pin:focus{border-color:#7b6cff;box-shadow:0 0 0 3px rgba(123,108,255,.22)}
+.pinbtn{width:100%;padding:11px;border-radius:8px;border:0;cursor:pointer;background:linear-gradient(145deg,#8b7bff,#5a45e0);color:#fff;font-size:14px;letter-spacing:.35em;font-family:inherit}
+.pinbtn:active{transform:scale(.98)}
+.pinmsg{font-size:12.5px;color:#ff5a5a;letter-spacing:.2em;min-height:18px}
+
+/* 设置 */
+.settings{padding:20px 24px;display:flex;flex-direction:column;gap:16px}
+.set-row{display:flex;flex-direction:column;gap:9px}
+.set-label{font-size:12.5px;opacity:.72;display:flex;justify-content:space-between}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:5px;border-radius:3px;background:linear-gradient(90deg,#7b6cff,#3a3a44);outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:17px;height:17px;border-radius:50%;background:#fff;border:3px solid #7b6cff;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.5)}
+input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#fff;border:3px solid #7b6cff;cursor:pointer}
+.set-note{font-size:11.5px;opacity:.4;line-height:1.7;border-top:1px solid rgba(255,255,255,.08);padding-top:12px}
+
+/* 聊天 */
+.chat-wrap{display:flex;flex-direction:column;height:100%;background:#1e1e22}
+.chat-head{flex:0 0 auto;display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid rgba(255,255,255,.07)}
+.chat-head .av{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#5a45e0,#8b7bff);display:flex;align-items:center;justify-content:center;font-size:14px;flex:0 0 36px}
+.chat-head .nm{font-size:13.5px}
+.chat-head .st{font-size:11px;opacity:.4}
+.chat-list{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:12px}
+.chat-msg{display:flex;gap:8px;max-width:100%}
+.chat-msg .av{width:30px;height:30px;border-radius:50%;background:#3a3a48;display:flex;align-items:center;justify-content:center;font-size:12px;flex:0 0 30px;margin-top:2px}
+.chat-msg.me{flex-direction:row-reverse}
+.chat-msg.me .av{background:#5a45e0}
+.chat-msg .bubble{background:rgba(255,255,255,.08);padding:9px 13px;border-radius:10px;font-size:13px;line-height:1.6;max-width:76%;word-break:break-word}
+.chat-msg.me .bubble{background:linear-gradient(135deg,#5a45e0,#6f5cf0);color:#fff}
+.chat-input-row{flex:0 0 auto;display:flex;gap:8px;padding:10px;border-top:1px solid rgba(255,255,255,.07)}
+.chat-input-row input{flex:1;background:rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.12);border-radius:6px;color:#fff;padding:8px 11px;outline:none;font-family:inherit;font-size:13px}
+.chat-input-row input:focus{border-color:#5a45e0}
+.chat-input-row button{padding:0 16px;border-radius:6px;border:0;background:#5a45e0;color:#fff;cursor:pointer;font-family:inherit;font-size:13px}
+
+/* 浏览器 */
+.br-wrap{display:flex;flex-direction:column;height:100%;background:#f4f4f6;color:#1a1a1a}
+.br-bar{flex:0 0 auto;display:flex;gap:8px;padding:8px 10px;background:#2b2b31;border-bottom:1px solid rgba(255,255,255,.08);align-items:center}
+.br-bar .nav{width:28px;height:28px;border-radius:6px;border:0;background:rgba(255,255,255,.08);color:#ddd;cursor:pointer;font-size:12px}
+.br-bar .nav:hover{background:rgba(255,255,255,.16)}
+.br-bar input{flex:1;background:rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.12);border-radius:6px;color:#fff;padding:7px 12px;outline:none;font-family:inherit;font-size:13px}
+.br-bar input:focus{border-color:#5a45e0}
+.br-bar button.go{padding:0 16px;height:30px;border-radius:6px;border:0;background:#5a45e0;color:#fff;cursor:pointer;font-family:inherit;font-size:12.5px}
+.br-content{flex:1;overflow:auto}
+.br-home{padding:60px 24px;display:flex;flex-direction:column;align-items:center;gap:22px}
+.br-logo{font-size:56px;filter:drop-shadow(0 4px 12px rgba(0,0,0,.15))}
+.br-home .srch{display:flex;width:min(520px,100%);gap:8px}
+.br-home .srch input{flex:1;padding:12px 16px;border-radius:22px;border:1px solid #d0d0d8;font-size:14px;outline:none;font-family:inherit;background:#fff}
+.br-home .srch input:focus{border-color:#5a45e0;box-shadow:0 0 0 3px rgba(90,69,224,.15)}
+.br-home .srch button{padding:0 22px;border-radius:22px;border:0;background:#5a45e0;color:#fff;cursor:pointer;font-family:inherit;font-size:14px}
+.br-home .hint{font-size:12px;color:#888}
+.br-res{padding:16px 22px}
+.br-res .stat{font-size:12px;color:#777;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid #e0e0e8}
+.br-res .item{padding:10px 12px;border-radius:8px;cursor:pointer;margin-bottom:4px;transition:background .12s}
+.br-res .item:hover{background:#eaeaf2}
+.br-res .item .t{font-size:14px;color:#2a4bd7;font-weight:600}
+.br-res .item .u{font-size:11.5px;color:#3a8a3a;margin-top:2px}
+.br-res .item .d{font-size:12px;color:#777;margin-top:3px}
+.br-res .item .v{margin-left:6px;font-size:10px;padding:1px 6px;border-radius:4px;background:#e8f5e8;color:#2a8a2a;vertical-align:middle}
+.br-site{padding:22px 28px;max-width:680px;margin:0 auto}
+.br-site h1{font-size:20px;margin:0 0 6px;color:#1a1a1a}
+.br-site .url{font-size:11.5px;color:#2a8a2a;margin-bottom:20px}
+.br-site .cnt{font-size:14px;line-height:2.1;color:#2b2b2b;white-space:pre-wrap}
+.br-site .num{display:inline-block;margin-top:24px;font-size:44px;font-weight:800;color:#1a1a1a;letter-spacing:.1em}
+.br-site .tag{display:inline-block;margin-top:18px;padding:4px 12px;border-radius:6px;font-size:11.5px}
+.br-site .tag.ok{background:#e8f5e8;color:#2a8a2a}
+.br-site .tag.bad{background:#fdeaea;color:#c0392b}
+.br-site .back{margin-top:26px;padding:8px 18px;border-radius:8px;border:1px solid #d0d0d8;background:#fff;cursor:pointer;font-family:inherit;font-size:12.5px;color:#333}
+.br-site .back:hover{background:#f0f0f5}
+.br-site .weird{color:#8a1a1a;font-family:Consolas,monospace}
+
+/* 任务栏 */
+#taskbar{position:absolute;left:0;right:0;bottom:0;height:48px;z-index:900;display:flex;align-items:center;background:rgba(22,22,26,.82);border-top:1px solid rgba(255,255,255,.07);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px)}
+.tb-center{display:flex;gap:6px;margin:0 auto}
+.tb-btn{width:44px;height:38px;border-radius:7px;border:0;background:transparent;font-size:19px;cursor:pointer;color:#fff;display:flex;align-items:center;justify-content:center;transition:background .12s;position:relative}
+.tb-btn:hover{background:rgba(255,255,255,.11)}
+.tb-clock{position:absolute;right:14px;font-size:11.5px;line-height:1.35;text-align:right;opacity:.82;font-variant-numeric:tabular-nums}
+.tb-clock b{font-weight:400}
+
+/* 开始菜单 */
+.start-menu{position:absolute;left:50%;bottom:56px;transform:translateX(-50%);width:340px;padding:16px;z-index:950;background:rgba(32,32,38,.94);border:1px solid rgba(255,255,255,.12);border-radius:12px;backdrop-filter:blur(26px);box-shadow:0 26px 70px rgba(0,0,0,.8);animation:winIn .14s ease-out}
+.start-menu.hidden{display:none}
+.sm-title{font-size:11.5px;opacity:.5;margin-bottom:10px;padding-left:4px}
+.sm-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.sm-app{padding:10px 4px;border-radius:8px;text-align:center;cursor:pointer;font-size:22px;transition:background .12s}
+.sm-app span{display:block;font-size:10.5px;margin-top:5px;opacity:.8}
+.sm-app:hover{background:rgba(255,255,255,.11)}
+
+/* 特效 */
+#flash{position:fixed;inset:0;background:#c00;opacity:0;pointer-events:none;z-index:4000}
+#flash.on{animation:flashAnim .38s ease-out}
+@keyframes flashAnim{0%{opacity:.5}100%{opacity:0}}
+.shake{animation:shakeAnim .45s cubic-bezier(.36,.07,.19,.97)}
+@keyframes shakeAnim{10%,90%{transform:translate(-3px,1px)}20%,80%{transform:translate(5px,-2px)}30%,50%,70%{transform:translate(-7px,2px)}40%,60%{transform:translate(7px,-1px)}}
+
+#jumpscare{position:fixed;inset:0;background:#000;z-index:9999;display:none;align-items:center;justify-content:center;overflow:hidden}
+#jumpscare.on{display:flex}
+#jumpscare svg{height:112vh;max-width:none;filter:contrast(1.55) saturate(.25) brightness(.94);animation:jsAnim .62s steps(2,end) infinite}
+@keyframes jsAnim{0%{transform:scale(1.05) rotate(-1deg) translate(4px,0)}50%{transform:scale(1.13) rotate(1.5deg) translate(-6px,-4px)}100%{transform:scale(1.08) rotate(-.5deg) translate(3px,4px)}}
+#jumpscare::after{content:'';position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.42) 0 1px,transparent 1px 3px)}
+
+#overlay{position:fixed;inset:0;background:#000;z-index:5000;display:none;flex-direction:column;align-items:center;justify-content:center;gap:26px;padding:40px}
+#overlay.on{display:flex}
+.ol-line{font-size:clamp(15px,2.4vw,26px);letter-spacing:.32em;color:#cfcfcf;opacity:0;animation:olIn .9s ease-out forwards;text-align:center}
+@keyframes olIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.ol-line.small{font-size:clamp(12px,1.5vw,16px);opacity:0;color:#8a8a8a}
+.ol-btn{margin-top:26px;padding:11px 34px;border:1px solid rgba(255,255,255,.25);border-radius:8px;font-size:13.5px;letter-spacing:.4em;cursor:pointer;color:#ddd;opacity:0;animation:olIn .9s .4s ease-out forwards}
+.ol-btn:hover{background:rgba(255,255,255,.1)}
+
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,.16);border-radius:5px;border:2px solid transparent;background-clip:content-box}
+::-webkit-scrollbar-thumb:hover{background:rgba(255,255,255,.3);background-clip:content-box}
+</style>
+</head>
+<body>
+
+<div id="desktop">
+
+  <div id="wallpaper">
+    <div class="secret">
+      第 三 、 第 四 位
+      <div class="big">8&nbsp;&nbsp;&nbsp;9</div>
+      <div class="tiny">你 已 经 看 见 我 了</div>
+    </div>
+  </div>
+
+  <div id="icons"></div>
+  <div id="windows"></div>
+
+  <div id="taskbar">
+    <div class="tb-center">
+      <button class="tb-btn" id="btnStart" title="开始">⊞</button>
+      <button class="tb-btn" id="btnChat" title="聊天">💬</button>
+      <button class="tb-btn" id="btnBrowser" title="浏览器">🌐</button>
+      <button class="tb-btn" id="btnSet" title="设置">⚙️</button>
+    </div>
+    <div class="tb-clock"><b id="clk">03:33</b><br><span style="opacity:.55">2024/10/31</span></div>
+  </div>
+
+  <div class="start-menu hidden" id="startMenu">
+    <div class="sm-title">已固定</div>
+    <div class="sm-grid">
+      <div class="sm-app" data-app="chat">💬<span>聊天</span></div>
+      <div class="sm-app" data-app="browser">🌐<span>浏览器</span></div>
+      <div class="sm-app" data-app="run">📄<span>快跑.txt</span></div>
+      <div class="sm-app" data-app="audio">🎵<span>录音.mp3</span></div>
+      <div class="sm-app" data-app="trash">🗑️<span>回收站</span></div>
+      <div class="sm-app" data-app="lock">🚪<span>门锁.exe</span></div>
+      <div class="sm-app" data-app="set">⚙️<span>设置</span></div>
+    </div>
+  </div>
+
+</div>
+
+<div id="flash"></div>
+
+<div id="jumpscare">
+  <svg viewBox="0 0 400 520" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <radialGradient id="skin" cx="50%" cy="38%" r="70%">
+        <stop offset="0%" stop-color="#e3dacd"/><stop offset="55%" stop-color="#a89c8c"/><stop offset="100%" stop-color="#191712"/>
+      </radialGradient>
+      <radialGradient id="eye" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="#000"/><stop offset="80%" stop-color="#000"/><stop offset="100%" stop-color="#2a0a0a"/>
+      </radialGradient>
+      <filter id="rough">
+        <feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="3" result="n"/>
+        <feDisplacementMap in="SourceGraphic" in2="n" scale="6" xChannelSelector="R" yChannelSelector="G"/>
+      </filter>
+    </defs>
+    <g filter="url(#rough)">
+      <ellipse cx="200" cy="255" rx="158" ry="232" fill="url(#skin)"/>
+      <ellipse cx="200" cy="255" rx="158" ry="232" fill="none" stroke="#0b0a08" stroke-width="14" opacity=".55"/>
+      <ellipse cx="132" cy="196" rx="44" ry="55" fill="url(#eye)"/>
+      <ellipse cx="268" cy="196" rx="44" ry="55" fill="url(#eye)"/>
+      <circle cx="132" cy="206" r="11" fill="#fff" opacity=".45"/>
+      <circle cx="268" cy="206" r="11" fill="#fff" opacity=".45"/>
+      <path d="M200 218 L186 292 L214 292 Z" fill="#0a0908" opacity=".45"/>
+      <ellipse cx="200" cy="392" rx="64" ry="82" fill="#020202"/>
+      <path d="M136 392 L264 392 L264 424 Q200 452 136 424 Z" fill="#020202"/>
+      <g fill="#cfc6b6" opacity=".8">
+        <rect x="152" y="392" width="15" height="26" rx="2"/>
+        <rect x="176" y="392" width="15" height="30" rx="2"/>
+        <rect x="200" y="392" width="15" height="26" rx="2"/>
+        <rect x="224" y="392" width="15" height="30" rx="2"/>
+      </g>
+      <path d="M120 300 Q200 330 280 300" stroke="#100e0b" stroke-width="4" fill="none" opacity=".4"/>
+      <path d="M132 196 Q120 210 118 232" stroke="#3a0c0c" stroke-width="5" fill="none" opacity=".65"/>
+      <path d="M268 196 Q280 214 282 238" stroke="#3a0c0c" stroke-width="5" fill="none" opacity=".65"/>
+    </g>
+  </svg>
+</div>
+
+<div id="overlay"></div>
+
+<script>
+/* ================= 工具 ================= */
+const $  = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+/* ================= 音频 ================= */
+let _ac = null;
+function ac() {
+  if (!_ac) _ac = new (window.AudioContext || window.webkitAudioContext)();
+  if (_ac.state === 'suspended') _ac.resume();
+  return _ac;
+}
+function tone(t, dur, freq = 660, vol = 0.2, type = 'sine') {
+  const c = ac();
+  const o = c.createOscillator(), g = c.createGain();
+  o.type = type; o.frequency.value = freq;
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(vol, t + 0.01);
+  g.gain.setValueAtTime(vol, t + Math.max(0.02, dur - 0.01));
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g); g.connect(c.destination);
+  o.start(t); o.stop(t + dur + 0.04);
+}
+const DOT = 0.085;
+function playMorseCode() {
+  const c = ac();
+  let t = c.currentTime + 0.15;
+  for (const group of ['....-', '--...']) {
+    for (const sym of group) {
+      const d = sym === '.' ? DOT : DOT * 3;
+      tone(t, d, 660, 0.22, 'sine');
+      t += d + DOT;
+    }
+    t += DOT * 3;
+  }
+  return (t - c.currentTime);
+}
+function errorBeep() {
+  const c = ac(), t = c.currentTime;
+  tone(t, 0.12, 180, 0.28, 'square');
+  tone(t + 0.16, 0.22, 110, 0.26, 'square');
+}
+function msgBeep() {
+  const c = ac(), t = c.currentTime;
+  tone(t, 0.07, 880, 0.12, 'sine');
+  tone(t + 0.09, 0.09, 1100, 0.1, 'sine');
+}
+function scream() {
+  const c = ac(), t = c.currentTime;
+  const len = Math.floor(c.sampleRate * 1.25);
+  const buf = c.createBuffer(1, len, c.sampleRate);
+  const d = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = (Math.random()*2-1) * Math.pow(1-i/len, 1.4);
+  const src = c.createBufferSource(); src.buffer = buf;
+  const bp = c.createBiquadFilter(); bp.type='bandpass'; bp.frequency.value=1400; bp.Q.value=1.6;
+  const g1 = c.createGain(); g1.gain.value = 0.4;
+  src.connect(bp); bp.connect(g1); g1.connect(c.destination); src.start(t);
+  const o = c.createOscillator(); o.type='sawtooth';
+  o.frequency.setValueAtTime(1300,t); o.frequency.exponentialRampToValueAtTime(55,t+1.05);
+  const g2 = c.createGain();
+  g2.gain.setValueAtTime(0.0001,t); g2.gain.exponentialRampToValueAtTime(0.3,t+0.03);
+  g2.gain.exponentialRampToValueAtTime(0.0001,t+1.1);
+  o.connect(g2); g2.connect(c.destination); o.start(t); o.stop(t+1.25);
+  const o2 = c.createOscillator(); o2.type='square';
+  o2.frequency.setValueAtTime(2100,t); o2.frequency.exponentialRampToValueAtTime(300,t+0.6);
+  const g3 = c.createGain();
+  g3.gain.setValueAtTime(0.0001,t); g3.gain.exponentialRampToValueAtTime(0.1,t+0.02);
+  g3.gain.exponentialRampToValueAtTime(0.0001,t+0.7);
+  o2.connect(g3); g3.connect(c.destination); o2.start(t); o2.stop(t+0.75);
+}
+
+/* ================= 文本 ================= */
+const PASSWORD = '478965';
+
+const TXT_RUN = `如果你能读到这个，说明它还没发现你。
+
+我叫林沐。我被锁在这台电脑里，已经三天了。
+它不吃东西。
+它只吃名字。
+
+门有 6 位密码。
+
+  · 第 1、2 位 —— 在我留下的录音里。
+                    听声音的长短。
+
+  · 第 3、4 位 —— 在壁纸里。
+                    把屏幕调到最亮。最亮。
+                    （设置 → 亮度）
+
+  · 第 5、6 位 —— 在我删掉的东西里。
+                    去回收站。
+
+但最重要的，是另外六位。
+
+我失踪前，把真正的六位密码拆成了六个数字，
+藏在十个网站里。
+
+去浏览器搜「林沐的日记」。
+十个网站里，只有六个是真的。
+真的网站底部有「✓ 真实站点」。
+假的网站——别信它们的数字。
+
+顺序：按网站编号从小到大，只取真网站的。
+
+不要回头看。
+不要输错。`;
+
+const TXT_TRASH = `最后两位在这里。
+
+我把它们写成了二进制，
+你应该会算吧。
+
+00110110 00110101
+
+（译成文字，不是数字）`;
+
+/* ================= 网站数据 ================= */
+const SITES = [
+  { id:1, real:true, num:'4', title:'林沐的日记 · 第一天', url:'linmu-diaries.net/day1',
+    content:'今天又下雨了。\n我坐在窗边数雨滴。\n数到第四滴的时候，雨停了。\n\n窗外没有人。\n但我数雨滴的时候，有人在数我。\n\n4。' },
+  { id:2, real:false, num:'9', title:'雨夜记录', url:'unknown-archive.org/rain',
+    content:'那晚的雨很大。\n我数了九声雷。\n\n第九声之后，房间里多了一个人。\n\n9。' },
+  { id:3, real:true, num:'7', title:'林沐的日记 · 第三天', url:'linmu-diaries.net/day3',
+    content:'阿哲给我打电话了。\n他说他听见我房间里有七个人在说话。\n\n可我只有一个人。\n\n我让他别说了。\n他说他根本没打这个电话。\n\n7。' },
+  { id:4, real:false, num:'0', title:'别点这个', url:'do-not-open.xyz',
+    content:'你不该点开的。\n\n有些事情一旦看见，\n就再也回不去了。\n\n0。' },
+  { id:5, real:true, num:'8', title:'林沐的日记 · 第五天', url:'linmu-diaries.net/day5',
+    content:'我把家里所有的镜子都翻过去了。\n但反射还在。\n\n墙上、地板上、水杯里。\n八个我。\n\n八个我一起看着门。\n\n8。' },
+  { id:6, real:true, num:'9', title:'林沐的日记 · 第六天', url:'linmu-diaries.net/day6',
+    content:'它开始模仿我的字迹了。\n今天的日记里，九行不是我写的。\n\n我数了三遍。\n还是九行。\n\n9。' },
+  { id:7, real:false, num:'1', title:'404', url:'void.null/404',
+    content:'页面不存在。\n\n但有什么东西存在。\n\n1。' },
+  { id:8, real:true, num:'6', title:'林沐的日记 · 第八天', url:'linmu-diaries.net/day8',
+    content:'我只剩下六个小时。\n\n如果阿哲看到这些——\n密码是——\n\n6。\n\n别来找我。' },
+  { id:9, real:false, num:'3', title:'空白页', url:'blank.page',
+    content:'（页面是空白的。）\n\n（三秒后，一行字浮出来。）\n\n它在看。\n\n3。' },
+  { id:10, real:true, num:'5', title:'林沐的日记 · 第十天', url:'linmu-diaries.net/day10',
+    content:'最后一天。\n最后一个数字。\n\n我把门锁上了。\n但它已经在我这边了。\n\n5。\n\n阿哲，别来。' }
+];
+
+/* ================= 聊天脚本 ================= */
+const chatMessages = [];   // {who:'them'|'me', text:string}
+let chatStage = 0;
+let chatUnread = 0;
+
+function pushChat(text, who = 'them', silent = false) {
+  chatMessages.push({ who, text });
+  renderChat();
+  if (!silent && who === 'them') {
+    msgBeep();
+    if (!openWins.has('chat')) {
+      chatUnread++;
+      updateChatDot();
+    }
+  }
+}
+
+function updateChatDot() {
+  const d = $('.dicon[data-key="chat"]');
+  if (!d) return;
+  d.classList.toggle('hasdot', chatUnread > 0);
+}
+
+const CHAT_SCRIPT = {
+  0: () => {
+    pushChat('在吗？', 'them', true);
+    pushChat('我等你好久了。', 'them', true);
+    pushChat('我是阿哲。林沐的弟弟。', 'them', true);
+    pushChat('我哥失踪前，把门锁密码拆成了六个数字，藏在十个网站里。', 'them', true);
+    pushChat('你帮我找回来。密码应该是六位数。', 'them', true);
+    pushChat('先去浏览器，搜「林沐的日记」。', 'them', true);
+  },
+  1: () => {
+    pushChat('搜到了吧？十个网站。');
+    pushChat('但我哥说，里面只有六个是真的。');
+    pushChat('真的网站底部有个「✓ 真实站点」。假的……别多看。');
+  },
+  2: () => {
+    pushChat('怎么样？找到了几个？');
+    pushChat('我这边网有点卡……');
+  },
+  3: () => {
+    pushChat('我好像听到楼上有人走路。');
+    pushChat('你家是顶楼吧？');
+  },
+  4: () => {
+    pushChat('别停。快找。');
+  },
+  5: () => {
+    pushChat('找齐了吗？');
+    pushChat('我数一下……不对。');
+    setTimeout(() => {
+      pushChat('你那边……是不是多了一个网站？');
+      triggerFlash();
+    }, 1600);
+    setTimeout(() => {
+      pushChat('快开锁。现在。');
+    }, 4200);
+  }
+};
+
+/* ================= 窗口管理 ================= */
+const openWins = new Map();
+let zTop = 100, cascade = 0;
+
+function focusWin(rec) { zTop++; rec.el.style.zIndex = zTop; }
+function closeWin(key) {
+  const rec = openWins.get(key);
+  if (!rec) return;
+  rec.el.remove();
+  openWins.delete(key);
+}
+function closeAllWins() {
+  openWins.forEach(r => r.el.remove());
+  openWins.clear();
+}
+
+function makeWindow({ key, title, w = 460, h = 340, html = '', onMount }) {
+  if (openWins.has(key)) {
+    const rec = openWins.get(key);
+    rec.el.style.display = 'flex';
+    focusWin(rec);
+    return rec;
+  }
+  const el = document.createElement('div');
+  el.className = 'win';
+  el.style.width = w + 'px';
+  el.style.height = h + 'px';
+
+  const maxX = Math.max(10, window.innerWidth - w - 14);
+  const maxY = Math.max(10, window.innerHeight - h - 66);
+  const off = (cascade++ % 7) * 28;
+  el.style.left = Math.min(maxX, Math.max(10, (window.innerWidth - w)/2 - 130 + off)) + 'px';
+  el.style.top  = Math.min(maxY, Math.max(10, 70 + off)) + 'px';
+
+  el.innerHTML =
+    '<div class="titlebar">' +
+      '<span class="t-icon">▣</span>' +
+      '<span class="t-title"></span>' +
+      '<div class="t-btns">' +
+        '<button class="btn-min" title="最小化">─</button>' +
+        '<button class="btn-max" title="最大化">▢</button>' +
+        '<button class="btn-close" title="关闭">✕</button>' +
+      '</div>' +
+    '</div><div class="body"></div>';
+
+  el.querySelector('.t-title').textContent = title;
+  const body = el.querySelector('.body');
+  if (typeof html === 'string') body.innerHTML = html;
+  else body.appendChild(html);
+  $('#windows').appendChild(el);
+
+  const rec = { el, key };
+  el.addEventListener('mousedown', () => focusWin(rec), true);
+  el.querySelector('.btn-close').addEventListener('click', () => closeWin(key));
+  el.querySelector('.btn-min').addEventListener('click', () => { el.style.display = 'none'; });
+  el.querySelector('.btn-max').addEventListener('click', () => {
+    if (el.classList.toggle('maxed')) {
+      el.style.left='0'; el.style.top='0';
+      el.style.width='100%'; el.style.height='calc(100% - 48px)';
+    } else {
+      el.style.width=w+'px'; el.style.height=h+'px';
+      el.style.left='120px'; el.style.top='90px';
+    }
+  });
+
+  const tb = el.querySelector('.titlebar');
+  let dragging = false, sx = 0, sy = 0, ox = 0, oy = 0;
+  tb.addEventListener('mousedown', e => {
+    if (e.target.tagName === 'BUTTON') return;
+    dragging = true;
+    sx = e.clientX; sy = e.clientY;
+    ox = parseFloat(el.style.left) || 0;
+    oy = parseFloat(el.style.top) || 0;
+    e.preventDefault();
+  });
+  document.addEventListener('mousemove', e => {
+    if (!dragging) return;
+    el.style.left = (ox + e.clientX - sx) + 'px';
+    el.style.top  = (oy + e.clientY - sy) + 'px';
+  });
+  document.addEventListener('mouseup', () => { dragging = false; });
+
+  openWins.set(key, rec);
+  focusWin(rec);
+  if (onMount) onMount(body, el);
+  return rec;
+}
+
+/* ================= 聊天应用 ================= */
+let chatBodyEl = null;
+
+function renderChat() {
+  if (!chatBodyEl) return;
+  const list = chatBodyEl.querySelector('.chat-list');
+  if (!list) return;
+  list.innerHTML = '';
+  for (const m of chatMessages) {
+    const d = document.createElement('div');
+    d.className = 'chat-msg' + (m.who === 'me' ? ' me' : '');
+    d.innerHTML =
+      '<div class="av">' + (m.who === 'me' ? '我' : '哲') + '</div>' +
+      '<div class="bubble"></div>';
+    d.querySelector('.bubble').textContent = m.text;
+    list.appendChild(d);
+  }
+  list.scrollTop = list.scrollHeight;
+}
+
+function openChat() {
+  chatUnread = 0;
+  updateChatDot();
+  const rec = makeWindow({
+    key: 'chat',
+    title: '聊天 · 阿哲',
+    w: 380, h: 520,
+    html:
+      '<div class="chat-wrap">' +
+        '<div class="chat-head">' +
+          '<div class="av">哲</div>' +
+          '<div><div class="nm">阿哲</div><div class="st">正在输入…</div></div>' +
+        '</div>' +
+        '<div class="chat-list"></div>' +
+        '<div class="chat-input-row">' +
+          '<input id="chatInput" placeholder="输入消息…" autocomplete="off">' +
+          '<button id="chatSend">发送</button>' +
+        '</div>' +
+      '</div>'
+  });
+  chatBodyEl = rec.el.querySelector('.body');
+  renderChat();
+
+  const inp = rec.el.querySelector('#chatInput');
+  const btn = rec.el.querySelector('#chatSend');
+
+  const send = () => {
+    const v = inp.value.trim();
+    if (!v) return;
+    inp.value = '';
+    pushChat(v, 'me', true);
+    // 阿哲自动回复（彩蛋）
+    setTimeout(() => {
+      if (chatStage >= 3) {
+        pushChat('别打字了。去找密码。', 'them');
+      } else if (v.includes('密码') || v.includes('478')) {
+        pushChat('别在聊天里说密码。', 'them');
+      } else {
+        pushChat('嗯。', 'them');
+      }
+    }, 700);
+  };
+  btn.onclick = send;
+  inp.onkeydown = e => { if (e.key === 'Enter') send(); };
+
+  if (chatMessages.length === 0) {
+    CHAT_SCRIPT[0]();
+    chatStage = 0;
+  }
+}
+
+function advanceChat(stage) {
+  if (chatStage >= stage) return;
+  chatStage = stage;
+  if (CHAT_SCRIPT[stage]) CHAT_SCRIPT[stage]();
+}
+
+/* ================= 浏览器应用 ================= */
+let browserBodyEl = null;
+const browserState = { view: 'home', query: '', siteId: null };
+const visitedSites = new Set();
+
+function renderBrowser(bodyEl) {
+  const b = bodyEl;
+  const wrap = b.querySelector('.br-wrap');
+  if (!wrap) return;
+
+  const content = wrap.querySelector('.br-content');
+  if (!content) return;
+
+  if (browserState.view === 'home') {
+    content.innerHTML =
+      '<div class="br-home">' +
+        '<div class="br-logo">🌐</div>' +
+        '<div class="srch">' +
+          '<input id="brHomeInput" placeholder="搜索或输入网址" autocomplete="off">' +
+          '<button id="brHomeGo">搜索</button>' +
+        '</div>' +
+        '<div class="hint">试试搜索「林沐的日记」</div>' +
+      '</div>';
+    const inp = content.querySelector('#brHomeInput');
+    const go = content.querySelector('#brHomeGo');
+    const doIt = () => {
+      const q = inp.value.trim();
+      if (!q) return;
+      browserState.query = q;
+      browserState.view = 'results';
+      renderBrowser(b);
+      // 首次搜索推进聊天
+      if (q.includes('林沐') || q.includes('日记')) {
+        advanceChat(1);
+      }
+    };
+    go.onclick = doIt;
+    inp.onkeydown = e => { if (e.key === 'Enter') doIt(); };
+    setTimeout(() => inp.focus(), 80);
+  }
+
+  else if (browserState.view === 'results') {
+    const q = browserState.query || '';
+    const matched = q.includes('林沐') || q.includes('日记');
+    const specials = {
+      '阿哲': { t: '阿哲的社交主页', u: 'zhe.social/home', d: '最后登录：三天前。状态：离线。' },
+      '密码': { t: '不要直接搜密码', u: 'warning.local', d: '它知道你在找什么。' },
+      '478965': { t: '你知道了。', u: 'it.sees.you', d: '那就别输错。' },
+      '林沐': null,
+      '日记': null
+    };
+
+    let html = '<div class="br-res">';
+    if (matched) {
+      html += '<div class="stat">找到约 10 条结果 · 已访问 ' + visitedSites.size + ' / 10</div>';
+      for (const s of SITES) {
+        const v = visitedSites.has(s.id);
+        html += '<div class="item" data-id="' + s.id + '">' +
+          '<div class="t">' + s.title +
+            (v ? '<span class="v">已访问</span>' : '') + '</div>' +
+          '<div class="u">' + s.url + '</div>' +
+          '<div class="d">' + s.content.split('\n')[0] + '</div>' +
+        '</div>';
+      }
+    } else if (specials[q]) {
+      const sp = specials[q];
+      html += '<div class="stat">找到 1 条结果</div>' +
+        '<div class="item" data-special="1">' +
+          '<div class="t">' + sp.t + '</div>' +
+          '<div class="u">' + sp.u + '</div>' +
+          '<div class="d">' + sp.d + '</div>' +
+        '</div>';
+    } else {
+      html += '<div class="stat">没有找到与「' + escapeHtml(q) + '」相关的结果。</div>' +
+        '<div style="font-size:12.5px;color:#999;">试试更具体的关键词。</div>';
+    }
+    html += '</div>';
+    content.innerHTML = html;
+
+    content.querySelectorAll('.item[data-id]').forEach(it => {
+      it.onclick = () => openSite(parseInt(it.dataset.id, 10));
+    });
+    content.querySelectorAll('.item[data-special]').forEach(it => {
+      it.onclick = () => {
+        content.innerHTML = '<div class="br-site">' +
+          '<h1>阿哲的社交主页</h1>' +
+          '<div class="url">zhe.social/home</div>' +
+          '<div class="cnt">最后登录：三天前。\n状态：离线。\n\n最近一条动态：\n「我哥让我别去找他。\n但我想去。」\n\n（这条动态的发布时间，是明天。）</div>' +
+          '<button class="back">返回搜索结果</button>' +
+        '</div>';
+        content.querySelector('.back').onclick = () => {
+          browserState.view = 'results';
+          renderBrowser(b);
+        };
+      };
+    });
+  }
+
+  else if (browserState.view === 'site') {
+    const s = SITES.find(x => x.id === browserState.siteId);
+    if (!s) { browserState.view = 'home'; renderBrowser(b); return; }
+    content.innerHTML =
+      '<div class="br-site">' +
+        '<h1>' + s.title + '</h1>' +
+        '<div class="url">' + s.url + '</div>' +
+        '<div class="cnt">' + escapeHtml(s.content) + '</div>' +
+        '<div class="num">' + s.num + '</div>' +
+        '<div class="tag ' + (s.real ? 'ok' : 'bad') + '">' +
+          (s.real ? '✓ 真实站点' : '✗ 伪造站点') + '</div>' +
+        '<br><button class="back">返回搜索结果</button>' +
+      '</div>';
+    content.querySelector('.back').onclick = () => {
+      browserState.view = 'results';
+      renderBrowser(b);
+    };
+  }
+}
+
+function escapeHtml(str) {
+  return String(str).replace(/[&<>"']/g, c => ({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  }[c]));
+}
+
+function openSite(id) {
+  const s = SITES.find(x => x.id === id);
+  if (!s) return;
+  const first = !visitedSites.has(id);
+  visitedSites.add(id);
+  browserState.view = 'site';
+  browserState.siteId = id;
+  renderBrowser(browserBodyEl);
+
+  if (first) {
+    // 假网站惊吓
+    if (!s.real && (id === 4 || id === 9)) {
+      setTimeout(() => triggerFlash(), 500);
+      if (id === 4) setTimeout(() => jumpscare(), 1000);
+    }
+    // 访问进度推进聊天
+    const n = visitedSites.size;
+    if (n >= 3) advanceChat(2);
+    if (n >= 6) advanceChat(3);
+    if (n >= 9) advanceChat(4);
+    if (n === 10) {
+      advanceChat(5);
+      setTimeout(() => triggerFlash(), 900);
+      setTimeout(() => jumpscare(), 1400);
+    }
+  }
+}
+
+function openBrowser() {
+  const rec = makeWindow({
+    key: 'browser',
+    title: '浏览器 - 林沐的日记',
+    w: 780, h: 540,
+    html:
+      '<div class="br-wrap">' +
+        '<div class="br-bar">' +
+          '<button class="nav" id="brBack">←</button>' +
+          '<button class="nav" id="brHome">⌂</button>' +
+          '<input id="brAddr" placeholder="搜索或输入网址" autocomplete="off">' +
+          '<button class="go" id="brGo">搜索</button>' +
+        '</div>' +
+        '<div class="br-content"></div>' +
+      '</div>'
+  });
+  browserBodyEl = rec.el.querySelector('.body');
+
+  const addr = rec.el.querySelector('#brAddr');
+  const go = rec.el.querySelector('#brGo');
+  const back = rec.el.querySelector('#brBack');
+  const home = rec.el.querySelector('#brHome');
+
+  const doSearch = () => {
+    const q = addr.value.trim();
+    if (!q) return;
+    browserState.query = q;
+    browserState.view = 'results';
+    renderBrowser(browserBodyEl);
+    if (q.includes('林沐') || q.includes('日记')) advanceChat(1);
+  };
+  go.onclick = doSearch;
+  addr.onkeydown = e => { if (e.key === 'Enter') doSearch(); };
+
+  back.onclick = () => {
+    if (browserState.view === 'site') { browserState.view = 'results'; }
+    else if (browserState.view === 'results') { browserState.view = 'home'; }
+    renderBrowser(browserBodyEl);
+  };
+  home.onclick = () => { browserState.view = 'home'; renderBrowser(browserBodyEl); };
+
+  renderBrowser(browserBodyEl);
+}
+
+/* ================= 其他应用 ================= */
+function openNotepad() {
+  makeWindow({
+    key: 'run', title: '快跑.txt - 记事本', w: 560, h: 470,
+    html: '<pre class="np"></pre>',
+    onMount(body) { body.querySelector('.np').textContent = TXT_RUN; }
+  });
+}
+
+let audioPlaying = false;
+function openAudio() {
+  const rec = makeWindow({
+    key: 'audio', title: '录音.mp3 - 媒体播放器', w: 430, h: 300,
+    html:
+      '<div class="player">' +
+        '<div class="wave" id="waveEl"></div>' +
+        '<div class="prow">' +
+          '<button class="playbtn" id="playBtn">▶</button>' +
+          '<div class="ptime" id="ptime">0:00 / 0:03</div>' +
+        '</div>' +
+        '<div class="phint">里面没有音乐。<br>只有哔声 —— 短的是「点」，长的是「划」。</div>' +
+      '</div>'
+  });
+  const wave = rec.el.querySelector('#waveEl');
+  const btn  = rec.el.querySelector('#playBtn');
+  const ptime = rec.el.querySelector('#ptime');
+  if (!wave.dataset.init) {
+    for (let i = 0; i < 46; i++) {
+      const b = document.createElement('i');
+      b.style.height = '10%';
+      wave.appendChild(b);
+    }
+    wave.dataset.init = '1';
+  }
+  btn.onclick = () => {
+    if (audioPlaying) return;
+    audioPlaying = true;
+    btn.textContent = '❚❚';
+    const bars = wave.children;
+    const iv = setInterval(() => {
+      for (const b of bars) b.style.height = (8 + Math.random() * 82) + '%';
+    }, 85);
+    let sec = 0;
+    const tv = setInterval(() => {
+      sec += 0.1;
+      ptime.textContent = '0:0' + Math.min(9, Math.floor(sec)) + ' / 0:03';
+    }, 100);
+    const dur = playMorseCode();
+    setTimeout(() => {
+      clearInterval(iv); clearInterval(tv);
+      for (const b of bars) b.style.height = '10%';
+      btn.textContent = '▶';
+      ptime.textContent = '0:03 / 0:03';
+      audioPlaying = false;
+    }, dur * 1000 + 300);
+  };
+}
+
+function openTrash() {
+  const rec = makeWindow({
+    key: 'trash', title: '回收站', w: 560, h: 330,
+    html:
+      '<div class="trash-list">' +
+        '<div class="trash-item" id="trashFile">' +
+          '<span class="ti-icon">📄</span>' +
+          '<span class="ti-name">别删我.txt</span>' +
+          '<span class="ti-size">1 KB</span>' +
+        '</div>' +
+      '</div>' +
+      '<div class="trash-hint">双击文件以打开</div>'
+  });
+  rec.el.querySelector('#trashFile').addEventListener('dblclick', () => {
+    makeWindow({
+      key: 'trashfile', title: '别删我.txt - 记事本', w: 460, h: 300,
+      html: '<pre class="np"></pre>',
+      onMount(body) { body.querySelector('.np').textContent = TXT_TRASH; }
+    });
+  });
+}
+
+function openSettings() {
+  const rec = makeWindow({
+    key: 'settings', title: '设置', w: 440, h: 330,
+    html:
+      '<div class="settings">' +
+        '<div class="set-row">' +
+          '<div class="set-label"><span>屏幕亮度</span><span id="brVal">100%</span></div>' +
+          '<input type="range" id="brightness" min="1" max="20" step="0.5" value="1">' +
+        '</div>' +
+        '<div class="set-row">' +
+          '<div class="set-label"><span>夜间模式</span><span style="opacity:.45">已强制开启</span></div>' +
+        '</div>' +
+        '<div class="set-note">显示器报告：亮度调节异常。<br>已检测到显示层下方的隐藏像素内容。</div>' +
+      '</div>'
+  });
+  const slider = rec.el.querySelector('#brightness');
+  const val = rec.el.querySelector('#brVal');
+  const wp = $('#wallpaper');
+  slider.oninput = () => {
+    const v = parseFloat(slider.value);
+    wp.style.filter = 'brightness(' + v + ')';
+    val.textContent = Math.round(v / 20 * 100) + '%';
+  };
+}
+
+/* ================= 门锁 ================= */
+let wrongCount = 0;
+function openLock() {
+  const rec = makeWindow({
+    key: 'lock', title: '门锁.exe', w: 380, h: 340,
+    html:
+      '<div class="lock">' +
+        '<div class="lock-ico">🚪</div>' +
+        '<div class="lock-t">输入 6 位密码</div>' +
+        '<input id="pinInput" class="pin" maxlength="6" inputmode="numeric" autocomplete="off">' +
+        '<button id="pinGo" class="pinbtn">开 锁</button>' +
+        '<div id="pinMsg" class="pinmsg"></div>' +
+      '</div>'
+  });
+  const inp = rec.el.querySelector('#pinInput');
+  const go  = rec.el.querySelector('#pinGo');
+  const msg = rec.el.querySelector('#pinMsg');
+
+  inp.addEventListener('input', e => {
+    e.target.value = e.target.value.replace(/\D/g, '');
+  });
+
+  const check = () => {
+    if (inp.value === PASSWORD) {
+      msg.textContent = '';
+      inp.disabled = true;
+      go.disabled = true;
+      finalSequence();
+      return;
+    }
+    wrongCount++;
+    msg.textContent = '密 码 错 误';
+    inp.value = '';
+    errorBeep();
+    const d = $('#desktop');
+    d.classList.add('shake');
+    setTimeout(() => d.classList.remove('shake'), 500);
+    triggerFlash();
+    if (wrongCount >= 3) {
+      wrongCount = 0;
+      setTimeout(() => { msg.textContent = ''; jumpscare(); }, 420);
+    }
+  };
+  go.onclick = check;
+  inp.onkeydown = e => { if (e.key === 'Enter') check(); };
+  setTimeout(() => inp.focus(), 120);
+}
+
+/* ================= 惊吓 ================= */
+function triggerFlash() {
+  const f = $('#flash');
+  f.classList.remove('on');
+  void f.offsetWidth;
+  f.classList.add('on');
+}
+function jumpscare() {
+  const js = $('#jumpscare');
+  js.classList.add('on');
+  scream();
+  if (navigator.vibrate) navigator.vibrate([40, 30, 90]);
+  setTimeout(() => js.classList.remove('on'), 850);
+}
+
+/* ================= 终局 ================= */
+async function finalSequence() {
+  closeAllWins();
+  const ov = $('#overlay');
+  ov.innerHTML = '';
+  ov.classList.add('on');
+  ov.style.background = '#000';
+  await sleep(700);
+  const lines = [
+    '门 开 了。',
+    '但 外 面 没 有 光。',
+    '它 一 直 在 这 间 屋 子 里。',
+    '就 在 你 的 椅 子 后 面。'
+  ];
+  for (const line of lines) {
+    const p = document.createElement('div');
+    p.className = 'ol-line';
+    p.textContent = line;
+    ov.appendChild(p);
+    await sleep(1450);
+  }
+  await sleep(900);
+  ov.innerHTML = '';
+  await sleep(400);
+  jumpscare();
+  await sleep(950);
+  ov.innerHTML = '';
+  const p1 = document.createElement('div');
+  p1.className = 'ol-line small';
+  p1.textContent = '你 本 不 该 知 道 的。';
+  ov.appendChild(p1);
+  await sleep(2400);
+  const p2 = document.createElement('div');
+  p2.className = 'ol-line small';
+  p2.style.color = '#5a5a5a';
+  p2.style.marginTop = '-6px';
+  p2.textContent = '这台电脑会一直开着。';
+  ov.appendChild(p2);
+  await sleep(2600);
+  const btn = document.createElement('div');
+  btn.className = 'ol-btn';
+  btn.textContent = '重 新 开 始';
+  btn.onclick = () => location.reload();
+  ov.appendChild(btn);
+}
+
+/* ================= 桌面 & 任务栏 ================= */
+const ICONS = [
+  { key:'chat',    label:'聊天',       glyph:'💬', fn: openChat },
+  { key:'browser', label:'浏览器',     glyph:'🌐', fn: openBrowser },
+  { key:'run',     label:'快跑.txt',   glyph:'📄', fn: openNotepad },
+  { key:'audio',   label:'录音.mp3',   glyph:'🎵', fn: openAudio },
+  { key:'trash',   label:'回收站',     glyph:'🗑️', fn: openTrash },
+  { key:'lock',    label:'门锁.exe',   glyph:'🚪', fn: openLock },
+  { key:'set',     label:'设置',       glyph:'⚙️', fn: openSettings }
+];
+
+function renderIcons() {
+  const box = $('#icons');
+  ICONS.forEach(ic => {
+    const d = document.createElement('div');
+    d.className = 'dicon';
+    d.dataset.key = ic.key;
+    d.innerHTML =
+      '<div class="g">' + ic.glyph + '</div>' +
+      '<div class="l">' + ic.label + '</div>' +
+      '<div class="dot"></div>';
+    d.addEventListener('dblclick', ic.fn);
+    d.addEventListener('click', () => {
+      d.style.background = 'rgba(255,255,255,.16)';
+      setTimeout(() => { d.style.background = ''; }, 180);
+    });
+    box.appendChild(d);
+  });
+}
+
+function renderTaskbar() {
+  $('#btnStart').onclick = e => {
+    e.stopPropagation();
+    $('#startMenu').classList.toggle('hidden');
+  };
+  $('#btnChat').onclick = openChat;
+  $('#btnBrowser').onclick = openBrowser;
+  $('#btnSet').onclick = openSettings;
+
+  $$('.sm-app').forEach(a => {
+    a.onclick = () => {
+      $('#startMenu').classList.add('hidden');
+      const map = {
+        chat: openChat, browser: openBrowser, run: openNotepad,
+        audio: openAudio, trash: openTrash, lock: openLock, set: openSettings
+      };
+      const fn = map[a.dataset.app];
+      if (fn) fn();
+    };
+  });
+
+  document.addEventListener('click', e => {
+    if (!e.target.closest('#startMenu') && !e.target.closest('#btnStart')) {
+      $('#startMenu').classList.add('hidden');
+    }
+  });
+}
+
+/* ================= 环境 ================= */
+function ambient() {
+  const clk = $('#clk');
+  setInterval(() => {
+    if (Math.random() < 0.12) {
+      clk.textContent = ['03:33','03:34','00:00','——:——'][Math.floor(Math.random()*4)];
+      setTimeout(() => { clk.textContent = '03:33'; }, 700);
+    }
+  }, 5000);
+
+  const wp = $('#wallpaper');
+  setInterval(() => {
+    if (Math.random() < 0.07) {
+      const old = wp.style.filter;
+      wp.style.filter = 'brightness(20) contrast(2)';
+      setTimeout(() => { wp.style.filter = old; }, 60);
+    }
+  }, 4000);
+
+  // 恐怖弹窗
+  setTimeout(() => {
+    if (openWins.has('ghost')) return;
+    makeWindow({
+      key: 'ghost', title: '???', w: 300, h: 190,
+      html:
+        '<div style="padding:26px;text-align:center;">' +
+          '<div style="font-size:20px;letter-spacing:.5em;color:#c33;">你 在 看 什 么</div>' +
+          '<div style="margin-top:18px;font-size:12px;opacity:.4;">关 掉 它。</div>' +
+        '</div>'
+    });
+    setTimeout(() => {
+      closeWin('ghost');
+      if (Math.random() < 0.5) errorBeep();
+    }, 3000);
+  }, 30000);
+}
+
+/* ================= 启动 ================= */
+renderIcons();
+renderTaskbar();
+ambient();
+
+document.addEventListener('contextmenu', e => e.preventDefault());
+document.addEventListener('pointerdown', function once() {
+  try { ac(); } catch (e) {}
+  document.removeEventListener('pointerdown', once);
+});
+
+// 开场：自动打开聊天
+setTimeout(() => {
+  openChat();
+}, 1200);
+</script>
+</body>
+</html>
