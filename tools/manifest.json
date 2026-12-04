@@ -1,5 +1,13 @@
 {
-  "version": "2026-12-04T06:41:00.000Z",
+  "version": "2026-12-04T06:50:52.161Z",
   "note": "共享工具清单：把 HTML 放进 tools/community/，在这里登记 id / 名称 / 图标 / 文件 / sha1，网页和桌面版会自动加载。",
-  "tools": []
+  "tools": [
+    {
+      "id": "u-mx8mk745-6xwf",
+      "name": "audit-test",
+      "emoji": "🧩",
+      "file": "tools/community/u-mx8mk745-6xwf.html",
+      "sha1": "d5d06819eeeb8365947e1ec500c703ac359aa911"
+    }
+  ]
 }
