@@ -108,7 +108,7 @@ export default {
     }
 
     try {
-      if (!env.GITHUB_TOKEN || !env.GITHUB_REPO) {
+      if (!env.GITHUB_TOKEN) {
         return json({ error: "服务端还没配置 GitHub Token / 仓库" }, 500, cors);
       }
       const ip = request.headers.get("CF-Connecting-IP") || "unknown";
@@ -186,7 +186,7 @@ function json(obj, status, extra) {
 }
 
 async function gh(env, path, init) {
-  const repo = env.GITHUB_REPO;
+  const repo = env.GITHUB_REPO || "Ratyuiop/Cubby-Tools";
   const branch = env.BRANCH || "main";
   const headers = {
     "Authorization": "Bearer " + env.GITHUB_TOKEN,
