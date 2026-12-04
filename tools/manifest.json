@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-04T08:56:52.681Z",
+  "version": "2026-12-04T09:34:09.885Z",
   "note": "共享工具清单：把 HTML 放进 tools/community/，在这里登记 id / 名称 / 图标 / 文件 / sha1，网页和桌面版会自动加载。",
   "tools": [
     {
@@ -8,6 +8,17 @@
       "emoji": "🧩",
       "file": "tools/community/u-mx8r28v2-hcse.html",
       "sha1": "b4d62845749972f5c56c5b1cb5cbe0018ad621e1",
+      "audit": {
+        "warnings": 0
+      }
+    },
+    {
+      "id": "u-mx8se77e-az1u",
+      "name": "withdraw-test",
+      "emoji": "🧪",
+      "file": "tools/community/u-mx8se77e-az1u.html",
+      "sha1": "967d92f6c7a2ea72a3edb02335cd480887bacdf6",
+      "owner": "b72c16efc0f9a88fb3f546d81c3d7378f0d859402bbbb8e0a9c622e42d3bb0de",
       "audit": {
         "warnings": 0
       }
