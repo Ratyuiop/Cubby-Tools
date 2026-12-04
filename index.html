@@ -329,7 +329,8 @@ const BUILTIN = [{"id": "b1", "name": "01 全球域名后缀", "emoji": "🌐", 
 
     $('nonesuch').hidden = !(term && list.length===0);
     $('qecho').textContent = term;
-    $('count').textContent = '共 '+all().length+' 个 · 内置 '+BUILTIN.length+' 个 · 本机 '+userTools.length+' 个';
+    var visUsers=userTools.filter(function(t){ return hiddenIds().indexOf(t.id)<0; }).length;
+    $('count').textContent = '共 '+all().length+' 个 · 内置 '+BUILTIN.length+' 个 · 本机 '+visUsers+' 个';
 
     if(editingId){ var inp=document.getElementById('rn-'+editingId); if(inp){ inp.focus(); inp.select(); } }
   }
