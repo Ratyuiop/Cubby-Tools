@@ -594,7 +594,20 @@ const BUILTIN = [{"id": "b1", "name": "01 全球域名后缀", "emoji": "🌐", 
           if(i<0) userTools.push(t); else userTools[i]=t;
         }));
       });
-      Promise.all(jobs).then(function(){ if(n){ render(); toast('已同步 '+n+' 个共享工具'); } });
+      Promise.all(jobs).then(function(){
+        if(!n) return;
+        render();
+        toast('发现 '+n+' 个新共享工具，正在刷新…');
+        var tries=0;
+        function refreshWhenFree(){
+          var busy=(document.getElementById('view')&&document.getElementById('view').classList.contains('on')) ||
+                   (document.getElementById('ask')&&document.getElementById('ask').classList.contains('on')) ||
+                   (document.getElementById('shareAsk')&&document.getElementById('shareAsk').classList.contains('on'));
+          if(!busy || tries++>=30){ location.reload(); return; }
+          setTimeout(refreshWhenFree,3000);
+        }
+        setTimeout(refreshWhenFree,700);
+      });
       return n;
     },
     count:function(){ return {builtin:BUILTIN.length,user:userTools.length}; } };
@@ -605,11 +618,15 @@ const BUILTIN = [{"id": "b1", "name": "01 全球域名后缀", "emoji": "🌐", 
 (function(){
   if(!/^https?:/.test(location.protocol)) return;
   var base=(window.CUBBY_COMMUNITY_BASE!==undefined)?window.CUBBY_COMMUNITY_BASE:'';
+  var lastManifest='';
   function load(){
     fetch(base+'tools/manifest.json?t='+Date.now()).then(function(r){ return r.ok?r.json():null; }).then(function(m){
-      if(!m||!m.tools||!m.tools.length) return;
+      if(!m) return;
+      if(m.version && m.version===lastManifest) return;
+      lastManifest=m.version||'';
+      if(!m.tools||!m.tools.length) return;
       return Promise.all(m.tools.slice(0,40).map(function(t){
-        return fetch(base+t.file).then(function(r){ return r.ok?r.text():''; }).then(function(h){
+        return fetch(base+t.file+'?t='+Date.now()).then(function(r){ return r.ok?r.text():''; }).then(function(h){
           return h?{id:'c_'+t.id,name:t.name,emoji:t.emoji,html:h}:null;
         });
       })).then(function(list){
@@ -619,6 +636,7 @@ const BUILTIN = [{"id": "b1", "name": "01 全球域名后缀", "emoji": "🌐", 
     }).catch(function(){});
   }
   setTimeout(load,800);
+  setInterval(function(){ if(!document.hidden) load(); },60000);
 })();
 </script>
 <script>
