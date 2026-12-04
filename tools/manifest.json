@@ -1,5 +1,16 @@
 {
-  "version": "2026-12-04T07:05:00.000Z",
+  "version": "2026-12-04T08:56:52.681Z",
   "note": "共享工具清单：把 HTML 放进 tools/community/，在这里登记 id / 名称 / 图标 / 文件 / sha1，网页和桌面版会自动加载。",
-  "tools": []
+  "tools": [
+    {
+      "id": "u-mx8r28v2-hcse",
+      "name": "deepseek_html_20261201_3bb81b",
+      "emoji": "🧩",
+      "file": "tools/community/u-mx8r28v2-hcse.html",
+      "sha1": "b4d62845749972f5c56c5b1cb5cbe0018ad621e1",
+      "audit": {
+        "warnings": 0
+      }
+    }
+  ]
 }
