@@ -195,6 +195,22 @@ const BUILTIN = [{"id": "b1", "name": "01 全球域名后缀", "emoji": "🌐", 
   function hiddenIds(){ try{ return JSON.parse(localStorage.getItem('cubby-station-hidden')||'[]')||[]; }catch(e){ return []; } }
   function hideId(id){ var h=hiddenIds(); if(h.indexOf(id)<0){ h.push(id); try{ localStorage.setItem('cubby-station-hidden',JSON.stringify(h)); }catch(e){} } }
 
+  function communityOwners(){ try{ return JSON.parse(localStorage.getItem('cubby-community-owners')||'{}')||{}; }catch(e){ return {}; } }
+  function saveCommunityOwner(id,token){ if(!id||!token) return; var o=communityOwners(); o[id]=token; try{ localStorage.setItem('cubby-community-owners',JSON.stringify(o)); }catch(e){} }
+  function withdrawCommunity(id){
+    var o=communityOwners(), token=o[id], base=window.CUBBY_UPLOAD_URL;
+    if(!token||!base) return;
+    fetch(base.replace(/\/$/,'')+'/withdraw',{
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({id:id,token:token})
+    }).then(function(r){ return r.json().catch(function(){ return {}; }).then(function(j){ return {ok:r.ok,j:j}; }); })
+      .then(function(res){
+        if(!res.ok){ toast('社区撤回失败：'+(res.j.error||'服务器拒绝')); return; }
+        delete o[id]; try{ localStorage.setItem('cubby-community-owners',JSON.stringify(o)); }catch(e){}
+        toast('已从社区撤回，其他人也不会再同步到');
+      }).catch(function(){ toast('社区撤回失败，连不上服务器'); });
+  }
+
   function emojis(){ try{ return JSON.parse(localStorage.getItem('cubby-station-emoji')||'{}'); }catch(e){ return {}; } }
   function all(){ var em=emojis();
     return BUILTIN.map(function(b){ return {id:b.id,name:(names()[b.id]||b.name),emoji:(em[b.id]||b.emoji),html:b.html,file:b.file,builtin:true,size:(b.html?b.html.length:0)}; })
@@ -365,7 +381,7 @@ const BUILTIN = [{"id": "b1", "name": "01 全球域名后缀", "emoji": "🌐", 
       }).then(function(r){ return r.json().catch(function(){ return {}; }).then(function(j){ return {ok:r.ok, j:j}; }); })
         .then(function(res){
           if(!res.ok){ toast('本地已加，社区上传失败：'+(res.j.error||'服务器拒绝')); return; }
-          if(res.j.status==='published') toast('已上传社区，大家下次启动自动同步');
+          if(res.j.status==='published'){ if(res.j.id&&res.j.owner) saveCommunityOwner(res.j.id,res.j.owner); toast('已上传社区，大家下次启动自动同步'); }
           else toast('已提交社区，站长审核后自动同步');
         }).catch(function(){ toast('本地已加，连不上社区服务器'); });
     });
@@ -471,6 +487,7 @@ const BUILTIN = [{"id": "b1", "name": "01 全球域名后缀", "emoji": "🌐", 
   $('askNo').addEventListener('click',function(){ $('ask').classList.remove('on'); askId=null; });
   $('askYes').addEventListener('click',function(){
     var id=askId; $('ask').classList.remove('on'); askId=null; if(!id) return;
+    if(id.indexOf('c_')===0) withdrawCommunity(id.slice(2));
     hideId(id);
     delUser(id).then(function(){ userTools=userTools.filter(function(x){return x.id!==id;}); if(viewId===id) closeView(); render(); toast('已删除，刷新也不会回来'); })
       .catch(function(){ toast('删除失败'); });
