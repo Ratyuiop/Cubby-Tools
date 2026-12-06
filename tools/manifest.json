@@ -1,17 +1,5 @@
 {
-  "version": "2026-12-06T03:24:51.366Z",
+  "version": "2026-12-06T03:30:57.951Z",
   "note": "共享工具清单：把 HTML 放进 tools/community/，在这里登记 id / 名称 / 图标 / 文件 / sha1，网页和桌面版会自动加载。",
-  "tools": [
-    {
-      "id": "u-mxba2yqb-j6qf",
-      "name": "deepseek_html_20261201_3bb81b",
-      "emoji": "🧩",
-      "file": "tools/community/u-mxba2yqb-j6qf.html",
-      "sha1": "b4d62845749972f5c56c5b1cb5cbe0018ad621e1",
-      "owner": "446620b747c14bcba57bcb05e9ff5e78a77fb036f35d1ac47fcce6429f805e0f",
-      "audit": {
-        "warnings": 0
-      }
-    }
-  ]
+  "tools": []
 }
