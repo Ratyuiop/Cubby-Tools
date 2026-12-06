@@ -89,26 +89,26 @@ footer{text-align:center;font-size:11.5px;color:#9aa2b1;padding:0 20px 40px}
     <article class="card recommend" id="card64">
       <span class="flag">最推荐</span>
       <div class="arch"><div class="chip">64</div><div><h2>64 位版</h2><div class="tag">Windows 7 SP1 / 10 / 11 · x64</div></div></div>
-      <div class="size"><span>安装包 <b>86 MB</b></span><span>装完约 <b>300 MB</b></span></div>
+      <div class="size"><span>安装包 <b>86.2 MB</b></span><span>装完约 <b>300 MB</b></span></div>
       <ul class="feat">
         <li>现在的电脑基本都是 64 位，选这个</li>
         <li>内存占用更宽裕，网页工具更流畅</li>
-        <li>支持全部 10 个内置工具与社区工具</li>
+        <li>支持全部 11 个内置工具与社区工具</li>
       </ul>
-      <a class="btn" id="dl64" href="https://gitee.com/Ratyuiop/Cubby-Tools/releases/download/v1.0.0/CubbyTools-Setup-x64.exe">⬇ 下载 64 位安装包 <small>EXE</small></a>
-      <div class="meta">CubbyTools-Setup-x64.exe · SHA-1 481b9571…</div>
+      <a class="btn" id="dl64" href="https://gitee.com/ratyuiop/cubby-tools/releases/download/v1.0.0/CubbyTools-Setup-x64.exe">⬇ 下载 64 位安装包 <small>EXE</small></a>
+      <div class="meta">CubbyTools-Setup-x64.exe · SHA-256 8784cd7e…</div>
     </article>
 
     <article class="card" id="card86">
       <div class="arch"><div class="chip">32</div><div><h2>32 位版</h2><div class="tag">Windows 7 SP1 / 10 / 11 · x86</div></div></div>
-      <div class="size"><span>安装包 <b>75 MB</b></span><span>装完约 <b>250 MB</b></span></div>
+      <div class="size"><span>安装包 <b>74.3 MB</b></span><span>装完约 <b>250 MB</b></span></div>
       <ul class="feat">
         <li>老电脑、32 位 Windows 必须选这个</li>
         <li>64 位系统也能装，但更推荐 64 位版</li>
         <li>功能一样，只是内存上限小一点</li>
       </ul>
-      <a class="btn alt" id="dl86" href="https://gitee.com/Ratyuiop/Cubby-Tools/releases/download/v1.0.0/CubbyTools-Setup-x86.exe">⬇ 下载 32 位安装包 <small>EXE</small></a>
-      <div class="meta">CubbyTools-Setup-x86.exe · SHA-1 28792ee5…</div>
+      <a class="btn alt" id="dl86" href="https://gitee.com/ratyuiop/cubby-tools/releases/download/v1.0.0/CubbyTools-Setup-x86.exe">⬇ 下载 32 位安装包 <small>EXE</small></a>
+      <div class="meta">CubbyTools-Setup-x86.exe · SHA-256 62e8466c…</div>
     </article>
   </div>
 
@@ -117,7 +117,7 @@ footer{text-align:center;font-size:11.5px;color:#9aa2b1;padding:0 20px 40px}
   <section class="sec">
     <h3>安装只要三步 <span>不需要管理员</span></h3>
     <div class="steps">
-      <div class="step"><b>01 下载</b><p>点上面适合你的安装包，得到 `CubbyTools-Setup-x64.exe` 或 `x86.exe`。</p></div>
+      <div class="step"><b>01 下载</b><p>点上面适合你的安装包，得到 `CubbyTools-Setup-x64.exe` 或 `CubbyTools-Setup-x86.exe`。</p></div>
       <div class="step"><b>02 双击</b><p>一路「下一步」，默认装到当前用户目录，不会弹管理员权限。</p></div>
       <div class="step"><b>03 打开</b><p>桌面 / 开始菜单出现「Cubby Tools」，点开就是格子板。</p></div>
     </div>
@@ -136,37 +136,7 @@ footer{text-align:center;font-size:11.5px;color:#9aa2b1;padding:0 20px 40px}
 </div>
 <footer>Cubby Tools · 本地优先的小工具箱 · 安装包由 NSIS 生成</footer>
 
-<script>
-(function(){
-  var frame=null, timer=null;
-  function startDownload(url, btn){
-    if(!url) return;
-    var old=btn.innerHTML;
-    btn.innerHTML='正在开始下载…';
-    setTimeout(function(){ btn.innerHTML=old; },2500);
-    try{
-      if(!frame){
-        frame=document.createElement('iframe');
-        frame.style.display='none';
-        frame.setAttribute('aria-hidden','true');
-        document.body.appendChild(frame);
-      }
-      frame.src=url;
-      clearTimeout(timer);
-      timer=setTimeout(function(){
-        if(frame){ frame.src='about:blank'; }
-      }, 300000);
-    }catch(e){
-      window.location.href=url;
-    }
-  }
-  [['dl64','https://gitee.com/Ratyuiop/Cubby-Tools/releases/download/v1.0.0/CubbyTools-Setup-x64.exe'],
-   ['dl86','https://gitee.com/Ratyuiop/Cubby-Tools/releases/download/v1.0.0/CubbyTools-Setup-x86.exe']].forEach(function(x){
-    var a=document.getElementById(x[0]); if(!a) return;
-    a.addEventListener('click',function(e){ e.preventDefault(); startDownload(x[1],a); });
-  });
-})();
-</script>
+
 
 <script>
 (function(){
